@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>佩颐单词练习 · Vocabulary Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Georgia&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple-deep:#5B3A99;
+    --purple:#7C5CBF;
+    --purple-mid:#9B7FD4;
+    --lilac:#F3EEFB;
+    --lilac-soft:#FAF7FE;
+    --ink:#2E2640;
+    --ink-soft:#6B6280;
+    --green:#3FA45E;
+    --green-bg:#E9F7EE;
+    --red:#D9534F;
+    --red-bg:#FCEAEA;
+    --gray:#C9C2DA;
+    --gray-bg:#EFEAF7;
+    --radius:14px;
+    --shadow:0 4px 18px rgba(91,58,153,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans SC","Georgia",serif;
+    background:linear-gradient(180deg,var(--lilac) 0%, #FFFFFF 320px);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    padding:28px 20px 18px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:26px;
+    font-weight:700;
+    color:var(--purple-deep);
+    letter-spacing:1px;
+  }
+  header .sub{
+    font-family:Georgia,serif;
+    font-size:14px;
+    color:var(--ink-soft);
+    letter-spacing:0.5px;
+  }
+  .name-bar{
+    max-width:480px;
+    margin:16px auto 0;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    background:#fff;
+    border:1px solid var(--gray);
+    border-radius:999px;
+    padding:6px 8px 6px 18px;
+    box-shadow:var(--shadow);
+  }
+  .name-bar label{font-size:13px;color:var(--ink-soft);white-space:nowrap;}
+  .name-bar input{
+    flex:1;
+    border:none;
+    outline:none;
+    font-size:15px;
+    font-family:inherit;
+    padding:6px 4px;
+    background:transparent;
+    color:var(--ink);
+    min-width:0;
+  }
+  .name-bar .status{
+    font-size:12px;
+    color:var(--ink-soft);
+    padding-right:10px;
+    white-space:nowrap;
+  }
+  .name-bar .status.ok{color:var(--green);}
+  .name-bar .status.off{color:var(--ink-soft);}
+
+  .layout{
+    display:grid;
+    grid-template-columns:240px 1fr;
+    gap:24px;
+    max-width:1100px;
+    margin:18px auto 60px;
+    padding:0 20px;
+    align-items:start;
+  }
+  @media (max-width:780px){
+    .layout{grid-template-columns:1fr; }
+  }
+
+  #dayNav{
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:14px;
+    position:sticky;
+    top:18px;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+  }
+  @media (max-width:780px){
+    #dayNav{position:static; grid-template-columns:repeat(8,1fr);}
+  }
+  @media (max-width:480px){
+    #dayNav{grid-template-columns:repeat(5,1fr);}
+  }
+  .day-btn{
+    border:1.5px solid var(--gray);
+    background:var(--lilac-soft);
+    border-radius:10px;
+    padding:8px 2px 6px;
+    text-align:center;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:12.5px;
+    color:var(--ink);
+    transition:all .15s ease;
+    line-height:1.3;
+  }
+  .day-btn:hover{border-color:var(--purple-mid);}
+  .day-btn.active{
+    background:var(--purple);
+    border-color:var(--purple);
+    color:#fff;
+    box-shadow:0 2px 8px rgba(124,92,191,.4);
+  }
+  .day-btn .badge{
+    display:block;
+    font-size:10.5px;
+    margin-top:2px;
+    font-weight:600;
+  }
+  .day-btn.score-high .badge{color:var(--green);}
+  .day-btn.score-mid .badge{color:#C98A2C;}
+  .day-btn.score-low .badge{color:var(--red);}
+  .day-btn.active .badge{color:#fff;}
+  .day-btn.score-high{border-color:var(--green);}
+  .day-btn.score-mid{border-color:#C98A2C;}
+  .day-btn.score-low{border-color:var(--red);}
+
+  #quizArea{min-width:0;}
+  .day-header{
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px 22px;
+    margin-bottom:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .day-header h2{
+    margin:0;
+    font-size:20px;
+    color:var(--purple-deep);
+  }
+  .day-header .progress{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  .q-card{
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px 20px;
+    margin-bottom:12px;
+  }
+  .q-card .q-text{
+    font-size:15.5px;
+    line-height:1.6;
+    margin-bottom:12px;
+    font-family:Georgia,serif;
+  }
+  .q-card .q-text .qn{
+    color:var(--purple-deep);
+    font-weight:700;
+    margin-right:6px;
+    font-family:"Noto Sans SC";
+  }
+  .blank{
+    display:inline-block;
+    border-bottom:2px solid var(--purple-mid);
+    color:var(--purple-deep);
+    font-weight:600;
+    padding:0 2px;
+  }
+  .opts{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+  }
+  @media (max-width:520px){
+    .opts{grid-template-columns:1fr;}
+  }
+  .opt{
+    border:1.5px solid var(--gray);
+    background:var(--lilac-soft);
+    border-radius:10px;
+    padding:9px 12px;
+    cursor:pointer;
+    font-size:14.5px;
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    font-family:Georgia,serif;
+    transition:all .12s ease;
+  }
+  .opt:hover{border-color:var(--purple-mid);}
+  .opt .lab{
+    font-weight:700;
+    color:var(--purple);
+    font-family:"Noto Sans SC";
+    flex:none;
+  }
+  .opt.selected{
+    border-color:var(--purple);
+    background:#F1EBFC;
+  }
+  .opt.selected .lab{color:var(--purple-deep);}
+  .opt.correct{
+    border-color:var(--green);
+    background:var(--green-bg);
+  }
+  .opt.wrong{
+    border-color:var(--red);
+    background:var(--red-bg);
+  }
+  .opt.disabled{cursor:default;}
+
+  .day-footer{
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:6px;
+  }
+  .check-btn{
+    background:var(--purple);
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:11px 26px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:"Noto Sans SC";
+    transition:all .15s ease;
+  }
+  .check-btn:hover{background:var(--purple-deep);}
+  .check-btn:disabled{
+    background:var(--gray-bg);
+    color:var(--ink-soft);
+    cursor:not-allowed;
+  }
+  .day-footer .hint{font-size:13px;color:var(--ink-soft);}
+  .sync-state{font-size:12px;color:var(--ink-soft);}
+  .sync-state.ok::before{content:"☁ ";}
+  .sync-state.local::before{content:"💾 ";}
+  .sync-state.err::before{content:"⚠ ";}
+
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(46,38,64,0.45);
+    display:flex;align-items:center;justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal-box{
+    background:#fff;
+    border-radius:18px;
+    padding:30px 28px 26px;
+    max-width:340px;
+    width:100%;
+    text-align:center;
+    position:relative;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+  }
+  .modal-box .close-x{
+    position:absolute;
+    top:10px;right:14px;
+    font-size:20px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    line-height:1;
+    background:none;border:none;
+  }
+  .modal-box .close-x:hover{color:var(--ink);}
+  .modal-box .pct{
+    font-size:44px;
+    font-weight:700;
+    color:var(--purple-deep);
+    margin:8px 0 2px;
+  }
+  .modal-box .pct.low{color:var(--red);}
+  .modal-box .pct.mid{color:#C98A2C;}
+  .modal-box .frac{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .modal-box .title{
+    font-size:15px;
+    color:var(--ink);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .modal-box .msg{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  .name-modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(46,38,64,0.55);
+    display:flex;align-items:center;justify-content:center;
+    z-index:60;
+    padding:20px;
+  }
+  .name-modal-overlay.hidden{display:none;}
+  .name-modal{
+    background:#fff;border-radius:18px;
+    padding:28px 26px;max-width:320px;width:100%;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+    text-align:center;
+  }
+  .name-modal h3{margin:0 0 6px;color:var(--purple-deep);font-size:18px;}
+  .name-modal p{margin:0 0 16px;font-size:13px;color:var(--ink-soft);}
+  .name-modal input{
+    width:100%;
+    padding:10px 14px;
+    border:1.5px solid var(--gray);
+    border-radius:10px;
+    font-size:15px;
+    font-family:inherit;
+    outline:none;
+    margin-bottom:14px;
+  }
+  .name-modal input:focus{border-color:var(--purple);}
+  .name-modal button{
+    background:var(--purple);
+    color:#fff;border:none;
+    border-radius:999px;
+    padding:10px 28px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:"Noto Sans SC";
+  }
+  .name-modal button:hover{background:var(--purple-deep);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>佩颐单词练习</h1>
+  <div class="sub">Vocabulary Practice · Day 1 – 25</div>
+  <div class="name-bar">
+    <label for="nameInput">姓名</label>
+    <input id="nameInput" type="text" placeholder="输入姓名以保存成绩" maxlength="20">
+    <span class="status off" id="nameStatus">未设置</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav id="dayNav"></nav>
+  <main id="quizArea"></main>
+</div>
+
+<div class="modal-overlay hidden" id="resultModal">
+  <div class="modal-box">
+    <button class="close-x" id="modalClose">&times;</button>
+    <div class="title" id="modalTitle">Day 1 检测结果</div>
+    <div class="pct" id="modalPct">96%</div>
+    <div class="frac" id="modalFrac">24 / 25 正确</div>
+    <div class="msg" id="modalMsg"></div>
+  </div>
+</div>
+
+<div class="name-modal-overlay hidden" id="nameModalOverlay">
+  <div class="name-modal">
+    <h3>请输入姓名</h3>
+    <p>用于保存你的练习成绩，之后可以随时切换设备继续查看。</p>
+    <input id="nameModalInput" type="text" placeholder="例如：张三" maxlength="20">
+    <button id="nameModalSave">保存并开始</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ====================== Firebase 配置 ======================
+   请在 Firebase 控制台 -> 项目设置 -> 你的应用 中复制以下值替换。
+   如果保持默认占位符，本页面会自动切换为"仅本地保存"模式，
+   功能依旧可用，只是成绩不会同步到云端。
+============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDuL91q4wWMIdM2d9y64cXS4jB0ZmCeY_4",
+  authDomain: "peiyi-vocab.firebaseapp.com",
+  databaseURL: "https://peiyi-vocab-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "peiyi-vocab",
+  storageBucket: "peiyi-vocab.firebasestorage.app",
+  messagingSenderId: "729040140171",
+  appId: "1:729040140171:web:ff64b1b1a89b384b25618e"
+};
+
+let dbRef = null;
+let firebaseReady = false;
+try {
+  if (firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf("YOUR_") !== 0) {
+    firebase.initializeApp(firebaseConfig);
+    dbRef = firebase.database();
+    firebaseReady = true;
+  }
+} catch (e) {
+  console.warn("Firebase 初始化失败，使用本地模式：", e);
+  firebaseReady = false;
+}
+
+/* ====================== 题库数据 ====================== */
+const DAYS = [{"day": 1, "questions": [{"n": 1, "q": "A __________ is a very large city, usually with a population of over 10 million people.", "opts": ["monument", "slum", "megacity", "continent"], "a": 2}, {"n": 2, "q": "We need to hire someone with the technical __________ to manage this complex project.", "opts": ["salary", "expertise", "molecule", "cooperation"], "a": 1}, {"n": 3, "q": "The natural __________ of a panda is the bamboo forest, where it finds food and shelter.", "opts": ["impact", "border", "predator", "habitat"], "a": 3}, {"n": 4, "q": "The __________ of goods from other countries helps to provide consumers with more choices.", "opts": ["import", "export", "reserve", "penalty"], "a": 0}, {"n": 5, "q": "After the economic crisis, the population of the city began to __________ rapidly.", "opts": ["adjust", "explode", "wander", "snorkel"], "a": 1}, {"n": 6, "q": "The ancient __________ in the city center attracts thousands of tourists every year.", "opts": ["shore", "motorway", "monument", "drought"], "a": 2}, {"n": 7, "q": "The company decided to __________ a large amount of money into developing new technology.", "opts": ["invest", "brake", "contend", "reveal"], "a": 0}, {"n": 8, "q": "__________ such as cinnamon and pepper were historically very valuable in trade.", "opts": ["Spices", "Souvenirs", "Crews", "Insects"], "a": 0}, {"n": 9, "q": "The __________ between the wolf (hunter) and the deer (hunted) is a classic example in nature.", "opts": ["cooperation", "predator-prey relationship", "traffic congestion", "commercial arrangement"], "a": 1}, {"n": 10, "q": "The main goal of wildlife __________ is to protect species and their natural environments.", "opts": ["invasion", "desertification", "conservation", "expedition"], "a": 2}, {"n": 11, "q": "The __________ of different plants and animals in this forest is astonishingly high.", "opts": ["biodiversity", "humidity", "impact", "adjustment"], "a": 0}, {"n": 12, "q": "The new factory had a significant negative __________ on the local __________ , polluting the river.", "opts": ["penalty...fund", "impact...landscape", "cooperation...crew", "drought...shore"], "a": 1}, {"n": 13, "q": "During the __________, the scientists lived on the ship and explored the remote island.", "opts": ["slum", "penalty", "expedition", "homestay"], "a": 2}, {"n": 14, "q": "The government created a nature __________ where hunting is strictly prohibited.", "opts": ["route", "reserve", "border", "motorway"], "a": 1}, {"n": 15, "q": "The __________ of the Amazon rainforest is hot and __________ throughout the year.", "opts": ["climate...humid", "salary...upward", "molecule...fatal", "traffic...muddy"], "a": 0}, {"n": 16, "q": "Many __________ species, found nowhere else in the world, are threatened by deforestation.", "opts": ["invasive", "indigenous", "commercial", "mental"], "a": 1}, {"n": 17, "q": "Frogs are __________, which means they can live both in water and on land.", "opts": ["amphibians", "insects", "predators", "pests"], "a": 0}, {"n": 18, "q": "The __________ from the campfire lit up the night sky.", "opts": ["atom", "flame", "brake", "marsh"], "a": 1}, {"n": 19, "q": "The new policy imposes a heavy __________ on companies that pollute the environment.", "opts": ["wage", "fund", "penalty", "souvenir"], "a": 2}, {"n": 20, "q": "The main __________ for our summer holiday is a beautiful island in the Mediterranean.", "opts": ["destination", "harbour", "skyscraper", "arrangement"], "a": 0}, {"n": 21, "q": "The process of __________ turns fertile land into desert, often due to climate change and poor farming.", "opts": ["desertification", "transportation", "cooperation", "breeding"], "a": 0}, {"n": 22, "q": "Water is a __________ made up of two hydrogen __________ and one oxygen atom.", "opts": ["chemical...molecules", "molecule...atoms", "atom...chemicals", "ecosystem...insects"], "a": 1}, {"n": 23, "q": "The old part of the city has narrow streets, which often leads to severe __________ during rush hour.", "opts": ["traffic congestion", "mental adjustment", "commercial investment", "feeding time"], "a": 0}, {"n": 24, "q": "To survive in a new environment, animals often have to __________ their behavior.", "opts": ["destroy", "adapt", "predict", "invade"], "a": 1}, {"n": 25, "q": "The white __________ is a beautiful bird often seen standing in shallow water or __________.", "opts": ["egret...marsh", "insect...motorway", "predator...skyscraper", "amphibian...shore"], "a": 0}]}, {"day": 2, "questions": [{"n": 1, "q": "The __________ of the mountain was so __________ that few climbers could reach the top.", "opts": ["slope...steep", "dome...thick", "canyon...annual", "glacier...rapid"], "a": 0}, {"n": 2, "q": "Modern __________ relies heavily on __________ systems to bring water to crops in dry areas.", "opts": ["construction...geographical", "agriculture...irrigation", "occupation...conventional", "logging...alternative"], "a": 1}, {"n": 3, "q": "The large-scale cutting down of trees, known as __________, can lead to serious soil __________.", "opts": ["erosion...pollen", "grazing...asthma", "deforestation...erosion", "prevention...statistic"], "a": 2}, {"n": 4, "q": "The __________ location of a country, such as being landlocked or having a coastline, greatly influences its climate and trade.", "opts": ["geographical", "spectacular", "sensitive", "annual"], "a": 0}, {"n": 5, "q": "__________ farming methods avoid synthetic chemicals, while __________ methods often use them for higher yields.", "opts": ["Alternative...Conventional", "Rapid...Spectacular", "Intended...Persuaded", "Absorbed...Constructed"], "a": 0}, {"n": 6, "q": "A huge mass of ice that moves slowly over land is called a __________.", "opts": ["cavern", "glacier", "dome", "pasture"], "a": 1}, {"n": 7, "q": "During spring, high levels of tree __________ in the air can trigger __________ attacks in some people.", "opts": ["erosion...logging", "pollen...asthma", "statistics...construction", "absorption...occupation"], "a": 1}, {"n": 8, "q": "The main __________ of the people in this rural area is raising sheep, which __________ on the grassy hillsides.", "opts": ["intention...prevent", "occupation...graze", "alternative...inform", "slope...absorb"], "a": 1}, {"n": 9, "q": "The government uses __________ about population growth to __________ its planning for new schools and hospitals.", "opts": ["statistics...inform", "pollen...prevent", "canyons...persuade", "domes...intend"], "a": 0}, {"n": 10, "q": "We need to find an __________ energy source to __________ our reliance on fossil fuels.", "opts": ["annual...absorb", "alternative...reduce", "intended...construct", "spectacular...graze"], "a": 1}, {"n": 11, "q": "The __________ roof of the ancient temple was an impressive sight.", "opts": ["steep", "thick", "dome-shaped", "rapid"], "a": 2}, {"n": 12, "q": "To __________ soil __________ , farmers often plant trees or build terraces on hillsides.", "opts": ["inform...asthma", "prevent...erosion", "persuade...logging", "intend...deforestation"], "a": 1}, {"n": 13, "q": "The __________ growth of the city's population has put pressure on housing and transportation.", "opts": ["sensitive", "spectacular", "rapid", "conventional"], "a": 2}, {"n": 14, "q": "The deep __________ carved by the river over millions of years offered __________ views.", "opts": ["pasture...sensitive", "canyon...spectacular", "cavern...annual", "glacier...geographical"], "a": 1}, {"n": 15, "q": "The __________ report showed that __________ rainfall in the region has decreased over the past decade.", "opts": ["intended...thick", "alternative...steep", "annual...annual", "persuaded...rapid"], "a": 2}, {"n": 16, "q": "The new bridge is under __________ , which has created many temporary jobs.", "opts": ["occupation", "logging", "construction", "absorption"], "a": 2}, {"n": 17, "q": "Plants __________ carbon dioxide and release oxygen through the process of photosynthesis.", "opts": ["prevent", "inform", "absorb", "persuade"], "a": 2}, {"n": 18, "q": "The government tried to __________ the public to conserve water during the __________.", "opts": ["intend...erosion", "graze...pasture", "persuade...drought", "absorb...canyon"], "a": 2}, {"n": 19, "q": "Some plants are very __________ to air pollution and will not grow well in cities.", "opts": ["spectacular", "steep", "sensitive", "thick"], "a": 2}, {"n": 20, "q": "The primary goal of the new policy is to __________ further loss of forest cover.", "opts": ["inform", "prevent", "intend", "graze"], "a": 1}, {"n": 21, "q": "Sponge is a __________ material that can __________ a lot of water.", "opts": ["rapid...persuade", "thick...absorb", "conventional...inform", "geographical...intend"], "a": 1}, {"n": 22, "q": "The __________ of ancient trees for timber is a major cause of __________ in that region.", "opts": ["grazing...asthma", "logging...deforestation", "construction...irrigation", "occupation...erosion"], "a": 1}, {"n": 23, "q": "The company's __________ was to expand into the Asian market.", "opts": ["statistic", "intention", "alternative", "slope"], "a": 1}, {"n": 24, "q": "Farmers moved their cattle to a new __________ where the grass was greener.", "opts": ["cavern", "glacier", "pasture", "dome"], "a": 2}, {"n": 25, "q": "The __________ of the jungle was so __________ that sunlight barely reached the forest floor.", "opts": ["pollen...spectacular", "canopy...thick", "canyon...steep", "asthma...rapid"], "a": 1}]}, {"day": 3, "questions": [{"n": 1, "q": "The __________ is a very large passenger airplane, often used for long international flights.", "opts": ["tram", "yacht", "lorry", "jumbo jet"], "a": 3}, {"n": 2, "q": "After the long flight across several time zones, she suffered from terrible __________ and needed a day to rest.", "opts": ["turbulence", "jetlag", "commute", "boot"], "a": 1}, {"n": 3, "q": "The car’s __________ failed, and it __________ on the side of the motorway, causing a traffic jam.", "opts": ["steering wheel...cruised", "mechanic...operated", "engine...broke down", "chauffeur...commuted"], "a": 2}, {"n": 4, "q": "Many people who work in the city center live in the __________ and __________ by train every day.", "opts": ["cockpit...struggle", "suburbs...commute", "buffet...associate", "gangway...function"], "a": 1}, {"n": 5, "q": "The high-speed __________ train gets you to the city in half the time of a regular service.", "opts": ["express", "partial", "light-rail", "rough"], "a": 0}, {"n": 6, "q": "He works as a __________ , driving wealthy clients around in a luxury car.", "opts": ["conductor", "steward", "chauffeur", "mechanic"], "a": 2}, {"n": 7, "q": "Despite the bad weather, the pilot __________ to land the __________ safely.", "opts": ["struggled...liner", "managed to...aircraft", "complained...helicopter", "operated...coach"], "a": 1}, {"n": 8, "q": "The __________ system in this city, including buses and a __________ line, is very __________ and affordable.", "opts": ["transit...light-rail...efficient", "architecture...express...bumpy", "expenditure...metro...partial", "associate...tram...smoothly"], "a": 0}, {"n": 9, "q": "The flight was quite __________ due to air __________ , and many passengers felt sick.", "opts": ["straight...jetlag", "bumpy...turbulence", "rough...commute", "severely...run"], "a": 1}, {"n": 10, "q": "The benefits of the new public transport plan __________ the high initial __________ , according to the report.", "opts": ["outweigh...expenditure", "operate...fare", "function...architecture", "associate...boot"], "a": 0}, {"n": 11, "q": "We took a __________ along the coast on a private __________ , enjoying the sunny weather and calm sea.", "opts": ["cruise...yacht", "run...lorry", "commute...helicopter", "struggle...tram"], "a": 0}, {"n": 12, "q": "Please keep the __________ clear for passengers to board and exit the aircraft.", "opts": ["cockpit", "buffet", "gangway", "steering wheel"], "a": 2}, {"n": 13, "q": "The famous __________ who designed this museum is known for his innovative style.", "opts": ["conductor", "mechanic", "architect", "chauffeur"], "a": 2}, {"n": 14, "q": "__________ the high cost, the convenience of living downtown is a major advantage.", "opts": ["Apart from", "Severely", "Roughly", "Partially"], "a": 0}, {"n": 15, "q": "The city’s public bus __________ runs __________ from 5 a.m. to midnight.", "opts": ["fare...severely", "system...smoothly", "expenditure...roughly", "architecture...partially"], "a": 1}, {"n": 16, "q": "Passengers can help themselves to food and drinks at the __________ car on the train.", "opts": ["boot", "buffet", "cockpit", "suburb"], "a": 1}, {"n": 17, "q": "The flight attendant, also known as a __________ , demonstrated the safety procedures.", "opts": ["steward", "conductor", "mechanic", "associate"], "a": 0}, {"n": 18, "q": "The __________ from London to Paris by __________ is often cheaper than by train.", "opts": ["commute...coach", "fare...aircraft", "turbulence...helicopter", "expenditure...yacht"], "a": 1}, {"n": 19, "q": "The road was closed __________ after the accident, causing major delays.", "opts": ["partially", "severely", "smoothly", "apart from"], "a": 1}, {"n": 20, "q": "The new office is __________ with long hours and high stress, but the salary is good.", "opts": ["operated", "struggled", "associated", "outweighed"], "a": 2}, {"n": 21, "q": "A __________ is a large vehicle used for transporting goods by road.", "opts": ["tram", "lorry", "liner", "metro"], "a": 1}, {"n": 22, "q": "During the storm, the ship experienced __________ weather and __________ seas.", "opts": ["straight...bumpy", "efficient...smooth", "rough...rough", "partial...light"], "a": 2}, {"n": 23, "q": "They could only offer to __________ me __________ for one night before I found my own apartment.", "opts": ["put...up", "run...smoothly", "break...down", "manage...to do"], "a": 0}, {"n": 24, "q": "The underground railway system in the city is called the __________ .", "opts": ["helicopter", "metro", "express", "boot"], "a": 1}, {"n": 25, "q": "Many passengers started to __________ about the long delay and lack of information.", "opts": ["function", "commute", "complain", "associate"], "a": 2}]}, {"day": 4, "questions": [{"n": 1, "q": "To solve a difficult problem is to __________ it.", "opts": ["exhaust", "tackle", "attempt", "bribe"], "a": 1}, {"n": 2, "q": "The __________ from the city center to the airport was very high because we had to use two motorways.", "opts": ["anxiety", "toll", "token", "ceremony"], "a": 1}, {"n": 3, "q": "\"Happy\" and \"joyful\" are __________ because they have very similar meanings.", "opts": ["relatives", "restrictions", "synonyms", "customs"], "a": 2}, {"n": 4, "q": "The factories on the __________ of the city produce a lot of air pollution.", "opts": ["hierarchy", "outskirts", "bond", "status"], "a": 1}, {"n": 5, "q": "The government is planning to __________ the law to make it clearer and more effective.", "opts": ["modify", "transfer", "greet", "annotate"], "a": 0}, {"n": 6, "q": "He felt a lot of __________ before his big job interview.", "opts": ["appreciation", "rage", "anxiety", "appearance"], "a": 2}, {"n": 7, "q": "Nylon is a __________ material, meaning it is human-made, not natural.", "opts": ["synthetic", "customary", "related", "dramatically"], "a": 0}, {"n": 8, "q": "There are strict speed __________ on this road to improve safety.", "opts": ["tokens", "ornaments", "restrictions", "responsibilities"], "a": 2}, {"n": 9, "q": "The driver was driving very __________ , changing lanes without signaling and honking at other cars.", "opts": ["aggressively", "suspiciously", "customarily", "relatively"], "a": 0}, {"n": 10, "q": "The old temple is believed to __________ to the 12th century.", "opts": ["bend", "date back", "act like", "due to"], "a": 1}, {"n": 11, "q": "A small gift was given as a __________ of their __________ for our help.", "opts": ["ceremony...rage", "token...appreciation", "ornament...distrust", "ritual...anxiety"], "a": 1}, {"n": 12, "q": "It is __________ in their culture to __________ guests with a bow.", "opts": ["synthetic...transfer", "relative...annotate", "customary...greet", "suspicious...convince"], "a": 2}, {"n": 13, "q": "The new policy led to a __________ increase in the number of people using public transport.", "opts": ["dramatically", "too...to", "exhaustingly", "such"], "a": 0}, {"n": 14, "q": "The captain and the crew of the __________ were all experienced sailors.", "opts": ["hierarchy", "vessel", "outskirts", "manner"], "a": 1}, {"n": 15, "q": "The strong __________ formed during the team-building exercise helped them work better together.", "opts": ["bond", "toll", "synonym", "ceremony"], "a": 0}, {"n": 16, "q": "The report's findings are directly __________ the recent changes in climate patterns.", "opts": ["related to", "suspicious of", "too...to", "exchanged for"], "a": 0}, {"n": 17, "q": "Her official __________ in the company is Deputy Manager, which gives her certain authority.", "opts": ["restriction", "appearance", "status", "synthesis"], "a": 2}, {"n": 18, "q": "The company tried to __________ the public that their product was safe.", "opts": ["persuade", "exhaust", "distrust", "annotate"], "a": 0}, {"n": 19, "q": "It is the driver's __________ to ensure all passengers wear their seatbelts.", "opts": ["ornament", "hierarchy", "rage", "responsibility"], "a": 3}, {"n": 20, "q": "The road __________ sharply to the left just after the bridge, so drivers must slow down.", "opts": ["greets", "bends", "attempts", "transfers"], "a": 1}, {"n": 21, "q": "The chemical process involves the __________ of several simple compounds into a more complex one.", "opts": ["transfer", "synthesis", "anxiety", "manner"], "a": 1}, {"n": 22, "q": "They tried to __________ the judge with money to get a favorable verdict.", "opts": ["convince", "bribe", "tackle", "exchange"], "a": 1}, {"n": 23, "q": "The wedding __________ included several traditional __________ that had been passed down for generations.", "opts": ["exhaustion...tokens", "ceremony...rituals", "appearance...ornaments", "hierarchy...manners"], "a": 1}, {"n": 24, "q": "I gave her my book and she gave me hers; we __________ books.", "opts": ["modified", "attempted", "exchanged", "transferred"], "a": 2}, {"n": 25, "q": "His evasive answers and nervous __________ made the police officer __________ .", "opts": ["appreciation...customary", "manner...suspicious", "responsibility...related", "status...aggressive"], "a": 1}]}, {"day": 5, "questions": [{"n": 1, "q": "The team won a prestigious award, and the captain accepted it on behalf of all the __________.", "opts": ["ancestors", "recipients", "conventions", "disciplines"], "a": 1}, {"n": 2, "q": "Despite his great wealth, he lived in a __________ house and drove an ordinary car.", "opts": ["modest", "magnificent", "religious", "reserved"], "a": 0}, {"n": 3, "q": "Many people __________ her for her dedication to helping the poor.", "opts": ["oblige", "admire", "view", "discipline"], "a": 1}, {"n": 4, "q": "The book uses many charts and graphs to __________ its key points clearly.", "opts": ["illustrate", "generalize", "preview", "regard"], "a": 0}, {"n": 5, "q": "Lions hunt a wide __________ of animals, but zebras and wildebeest are common __________.", "opts": ["range...prey", "discipline...ancestors", "conviction...recipients", "subtitle...conventions"], "a": 0}, {"n": 6, "q": "I feel __________ to thank you for your kind help; I couldn't have done it without you.", "opts": ["reserved", "obliged", "admired", "disciplined"], "a": 1}, {"n": 7, "q": "She spoke with great __________ about the need for justice, and everyone listened.", "opts": ["preview", "conviction", "subtitle", "generalization"], "a": 1}, {"n": 8, "q": "The paintings in the palace were truly __________ , leaving all the visitors in awe.", "opts": ["modest", "diverse", "magnificent", "occasional"], "a": 2}, {"n": 9, "q": "It is a social __________ to shake hands when you meet someone for the first time in many cultures.", "opts": ["ancestor", "convention", "preview", "quantifier"], "a": 1}, {"n": 10, "q": "We watched a __________ of the new movie, which showed a few exciting scenes.", "opts": ["subtitle", "preview", "discipline", "range"], "a": 1}, {"n": 11, "q": "The museum's collection is very __________ , containing artifacts from all over the world.", "opts": ["general", "reserved", "diverse", "religious"], "a": 2}, {"n": 12, "q": "Words like \"some\", \"many\", and \"all\" are examples of __________.", "opts": ["convictions", "quantifiers", "ancestors", "subtitles"], "a": 1}, {"n": 13, "q": "Children need clear rules and __________ to help them learn right from wrong.", "opts": ["prey", "conventions", "discipline", "obligations"], "a": 2}, {"n": 14, "q": "My great-grandfather is my __________ , and I know very little about his life.", "opts": ["recipient", "ancestor", "preview", "generalization"], "a": 1}, {"n": 15, "q": "He __________ arrives late for meetings, so we always plan for him to join a few minutes after the start time.", "opts": ["frequently", "seldom", "occasionally", "briefly"], "a": 0}, {"n": 16, "q": "It is not accurate to make a __________ about a whole country based on one person you met.", "opts": ["generalization", "conviction", "subtitle", "preview"], "a": 0}, {"n": 17, "q": "The manager gave a very __________ speech, lasting only about two minutes.", "opts": ["reserved", "modest", "brief", "tremendous"], "a": 2}, {"n": 18, "q": "The __________ population of the city observes various festivals throughout the year.", "opts": ["diverse", "religious", "disciplined", "obliged"], "a": 1}, {"n": 19, "q": "She is usually a very __________ person and doesn't talk much about her feelings.", "opts": ["reserved", "magnificent", "frequent", "general"], "a": 0}, {"n": 20, "q": "Making a __________ change will have a __________ impact on the environment.", "opts": ["modest...tremendous", "general...seldom", "brief...occasional", "diverse...religious"], "a": 0}, {"n": 21, "q": "Teenagers __________ want more independence from their parents.", "opts": ["are obliged to", "are viewed as", "tend to", "are disciplined to"], "a": 2}, {"n": 22, "q": "In some cultures, success is __________ a sign of hard work and good luck.", "opts": ["preyed upon as", "regarded as", "illustrated as", "previewed as"], "a": 1}, {"n": 23, "q": "The foreign film had English __________ so we could understand the dialogue.", "opts": ["ancestors", "convictions", "subtitles", "quantifiers"], "a": 2}, {"n": 24, "q": "I __________ go to the theater, maybe once or twice a year.", "opts": ["frequently", "tend to", "seldom", "occasionally"], "a": 3}, {"n": 25, "q": "The __________ opinion among experts is that the new policy will be beneficial.", "opts": ["general", "modest", "reserved", "brief"], "a": 0}]}, {"day": 6, "questions": [{"n": 1, "q": "The __________ of the summer heat made it difficult to work outdoors.", "opts": ["interval", "intensity", "proportion", "duration"], "a": 1}, {"n": 2, "q": "A good pair of hiking boots should be __________ and able to __________ rough terrain for a long time.", "opts": ["flexible...endure", "moderate...consume", "reluctant...manufacture", "chronic...govern"], "a": 0}, {"n": 3, "q": "The movie was very __________ , with non-stop action that kept everyone on the edge of their seats.", "opts": ["moderate", "flexible", "intense", "palatable"], "a": 2}, {"n": 4, "q": "Regular exercise is important for both physical and mental __________ .", "opts": ["well-being", "suspicion", "intake", "stroke"], "a": 0}, {"n": 5, "q": "The doctor advised him to reduce his salt __________ to help control his blood pressure.", "opts": ["consumption", "component", "campaign", "endurance"], "a": 0}, {"n": 6, "q": "The company is the leading __________ of electronic components in the region.", "opts": ["consumer", "manufacturer", "campaigner", "advisor"], "a": 1}, {"n": 7, "q": "There was a short __________ between the first and second acts of the play.", "opts": ["process", "interval", "proportion", "label"], "a": 1}, {"n": 8, "q": "A __________ diet includes a variety of foods and avoids too much fat or sugar.", "opts": ["chronic", "moderate", "widespread", "reluctant"], "a": 1}, {"n": 9, "q": "Yoga can improve your __________ , making it easier to bend and stretch.", "opts": ["flexibility", "endurance", "palate", "obesity"], "a": 0}, {"n": 10, "q": "Farmers often use __________ to help their crops grow better.", "opts": ["fertilizer", "suspicion", "component", "stroke"], "a": 0}, {"n": 11, "q": "The government launched a public health __________ to encourage people to eat more vegetables.", "opts": ["process", "campaign", "proportion", "advice"], "a": 1}, {"n": 12, "q": "The new law requires food companies to __________ all ingredients on the product __________ .", "opts": ["disclose...label", "differentiate...palate", "formulate...track", "govern...interval"], "a": 0}, {"n": 13, "q": "A large __________ of the budget was spent on research and development.", "opts": ["duration", "proportion", "intake", "suspicion"], "a": 1}, {"n": 14, "q": "__________ diseases like diabetes require long-term management.", "opts": ["Flexible", "Durable", "Chronic", "Intense"], "a": 2}, {"n": 15, "q": "The committee will __________ a new plan to address the issue next week.", "opts": ["endure", "formulate", "consume", "pin"], "a": 1}, {"n": 16, "q": "Children should be taught to __________ between healthy snacks and junk food.", "opts": ["disclose", "govern", "differentiate", "squash"], "a": 2}, {"n": 17, "q": "The strong metal used in the frame makes the car very __________ .", "opts": ["durable", "moderate", "reluctant", "widespread"], "a": 0}, {"n": 18, "q": "__________ , or being severely overweight, is a major risk factor for heart disease.", "opts": ["Obesity", "Self-esteem", "Gardening", "Cycling"], "a": 0}, {"n": 19, "q": "He was __________ to accept the job offer because it required moving to another city.", "opts": ["flexible", "intense", "reluctant", "palatable"], "a": 2}, {"n": 20, "q": "The artist used a map __________ to mark the locations of the important events.", "opts": ["stroke", "pin", "component", "track"], "a": 1}, {"n": 21, "q": "The new policy received __________ support from the public.", "opts": ["chronic", "widespread", "obese", "advisory"], "a": 1}, {"n": 22, "q": "A sudden __________ can be a life-threatening medical emergency.", "opts": ["interval", "squash", "stroke", "palate"], "a": 2}, {"n": 23, "q": "The teacher's positive feedback helped to improve the student's __________ .", "opts": ["self-esteem", "consumption", "endurance", "process"], "a": 0}, {"n": 24, "q": "The chef created a dish that was both healthy and __________ to the __________ .", "opts": ["durable...consumer", "palatable...palate", "moderate...interval", "reluctant...campaigner"], "a": 1}, {"n": 25, "q": "The __________ of the training program is six months.", "opts": ["intensity", "duration", "flexibility", "proportion"], "a": 1}]}, {"day": 7, "questions": [{"n": 1, "q": "In many developed countries, the __________ is high while the infant __________ is low.", "opts": ["life expectancy...mortality rate", "dopamine level...inference", "birth rate...recreation", "leisure time...shortage"], "a": 0}, {"n": 2, "q": "Eating too much __________ can __________ your arteries and increase the risk of heart disease.", "opts": ["substance...use up", "legislation...tackle", "saturated fat...block", "raw material...sponsor"], "a": 2}, {"n": 3, "q": "There is a __________ of affordable housing in the city, which is a major problem for many families.", "opts": ["shortage", "recreation", "chunk", "racket"], "a": 0}, {"n": 4, "q": "The charity event was __________ by a large local company.", "opts": ["insisted", "comprised", "inferred", "sponsored"], "a": 3}, {"n": 5, "q": "__________ , such as solving puzzles or learning a language, can help keep your brain active.", "opts": ["Physical work", "Mental work", "Legislation", "Amusement"], "a": 1}, {"n": 6, "q": "\"__________\" is the time when you are free from work or duties and can relax or enjoy hobbies.", "opts": ["Field", "Leisure", "Recreation", "Amusement"], "a": 1}, {"n": 7, "q": "When you make a(n) __________ , you reach a conclusion based on evidence and reasoning.", "opts": ["inference", "substance", "shortage", "legislation"], "a": 0}, {"n": 8, "q": "It __________ the manager to decide whether to approve the project or not.", "opts": ["comprises", "infers", "lacks", "is up to"], "a": 3}, {"n": 9, "q": "Wood and metal are examples of __________ materials used in manufacturing.", "opts": ["raw", "mental", "saturated", "recreational"], "a": 0}, {"n": 10, "q": "The new traffic safety __________ was passed by the government last month.", "opts": ["chunk", "recreation", "legislation", "field"], "a": 2}, {"n": 11, "q": "Sugar is a __________ that provides energy but should be consumed in moderation.", "opts": ["recreation", "substance", "inference", "shortage"], "a": 1}, {"n": 12, "q": "__________ is a serious medical condition where the body cannot properly control blood sugar levels.", "opts": ["Life expectancy", "Diabetes", "Stroke", "Mortality rate"], "a": 1}, {"n": 13, "q": "The team of experts __________ 15 scientists from different __________ of research.", "opts": ["tackles...chunks", "infers...rackets", "comprises...fields", "sponsors...fields"], "a": 2}, {"n": 14, "q": "The children made a terrible __________ while playing with their toys in the living room.", "opts": ["shortage", "recreation", "racket", "amusement"], "a": 2}, {"n": 15, "q": "We need to __________ this problem immediately before it gets worse.", "opts": ["use up", "tackle", "be up to", "infer"], "a": 1}, {"n": 16, "q": "The family doctor __________ that he get more exercise to improve his health.", "opts": ["comprised", "sponsored", "inferred", "insisted"], "a": 3}, {"n": 17, "q": "Watching movies and playing games are common forms of __________ .", "opts": ["legislation", "amusement", "work", "shortage"], "a": 1}, {"n": 18, "q": "\"__________\" means to completely consume or finish something so that none is left.", "opts": ["Infer", "Tackle", "Use up", "Insist"], "a": 1}, {"n": 19, "q": "A high __________ of births can indicate a young population structure.", "opts": ["recreation", "birth rate", "life expectancy", "stroke"], "a": 1}, {"n": 20, "q": "Regular exercise is beneficial for both __________ and __________ health.", "opts": ["recreational...amusing", "physical...mental", "legislative...inferential", "raw...saturated"], "a": 1}, {"n": 21, "q": "He ate a large __________ of chocolate cake after dinner.", "opts": ["substance", "chunk", "shortage", "inference"], "a": 1}, {"n": 22, "q": "__________ is a chemical in the brain associated with feelings of pleasure and reward.", "opts": ["Legislation", "Dopamine", "Recreation", "Mortality rate"], "a": 1}, {"n": 23, "q": "The doctor warned him that his unhealthy lifestyle increased his risk of having a __________ .", "opts": ["field", "lack", "racket", "stroke"], "a": 3}, {"n": 24, "q": "\"__________\" means not having something that is needed or wanted.", "opts": ["Chunk", "Amusement", "Inference", "Lack"], "a": 3}, {"n": 25, "q": "__________ activities like hiking and team sports are great for staying fit and socializing.", "opts": ["Mental", "Legislative", "Recreational", "Raw"], "a": 2}]}, {"day": 8, "questions": [{"n": 1, "q": "The government decided to __________ a complete ban on smoking in public places.", "opts": ["maintain", "propose", "impose", "address"], "a": 2}, {"n": 2, "q": "The research team hopes to __________ a hypothesis that can be tested in the upcoming experiments.", "opts": ["devise", "mimic", "advertise", "fasten"], "a": 0}, {"n": 3, "q": "The new law __________ the promotion of tobacco products near schools.", "opts": ["maintains", "bans", "illustrates", "measures"], "a": 1}, {"n": 4, "q": "Regular exercise is known to help lower levels of \"bad\" __________ in the blood.", "opts": ["vaccine", "pattern", "cholesterol", "suspension"], "a": 2}, {"n": 5, "q": "The company's success is largely due to a culture that encourages __________ and creative thinking.", "opts": ["obstacle", "innovation", "setback", "patent"], "a": 1}, {"n": 6, "q": "The bird's wing coloration has a __________ that closely resembles tree bark, an example of natural camouflage.", "opts": ["stripe", "canal", "involvement", "pattern"], "a": 3}, {"n": 7, "q": "The artist's style is so unique that many try to __________ it, but few succeed.", "opts": ["maintain", "address", "imitate", "fasten"], "a": 2}, {"n": 8, "q": "The main __________ of this project is to reduce energy consumption by 20% within a year.", "opts": ["aim", "edge", "breakthrough", "mimicry"], "a": 0}, {"n": 9, "q": "The old wallpaper began to __________ off the walls in the humid weather.", "opts": ["loose", "peel", "stick to", "cut"], "a": 1}, {"n": 10, "q": "Please __________ your seatbelt before the vehicle starts moving.", "opts": ["advertise", "measure", "fasten", "propose"], "a": 2}, {"n": 11, "q": "The discovery of penicillin was a major __________ in the field of medicine.", "opts": ["obstacle", "breakthrough", "promotion", "involvement"], "a": 1}, {"n": 12, "q": "The government launched a campaign to __________ the importance of childhood immunization.", "opts": ["ban", "suspend", "mimic", "promote"], "a": 3}, {"n": 13, "q": "Scientists are studying how some insects can __________ the appearance of leaves to avoid predators.", "opts": ["address", "illustrate", "mimic", "maintain"], "a": 2}, {"n": 14, "q": "Despite several unexpected __________, the team managed to complete the project on time.", "opts": ["setbacks", "patents", "vaccines", "stripes"], "a": 0}, {"n": 15, "q": "The __________ shipping route through the isthmus greatly reduced travel time between the oceans.", "opts": ["pattern", "canal", "suspension", "edge"], "a": 1}, {"n": 16, "q": "The teacher used a simple diagram to __________ the complex process of photosynthesis.", "opts": ["impose", "innovate", "illustrate", "measure"], "a": 2}, {"n": 17, "q": "The company holds the __________ for this unique manufacturing process, preventing others from copying it.", "opts": ["patent", "vaccine", "cholesterol", "involvement"], "a": 0}, {"n": 18, "q": "We must __________ the root causes of poverty, not just its symptoms.", "opts": ["advertise", "address", "stick to", "peel"], "a": 1}, {"n": 19, "q": "The __________ of local communities is crucial for the success of this environmental initiative.", "opts": ["promotion", "imitation", "suspension", "involvement"], "a": 3}, {"n": 20, "q": "This factory uses a fully __________ production line, with robots handling most tasks.", "opts": ["cutting-edge", "loose", "automated", "devised"], "a": 2}, {"n": 21, "q": "Once you make a plan, it's important to __________ it and avoid constant changes.", "opts": ["peel off", "loose", "fasten", "stick to"], "a": 3}, {"n": 22, "q": "The lab is equipped with __________ technology that is not available anywhere else in the region.", "opts": ["imposed", "cutting-edge", "illustrated", "advertised"], "a": 1}, {"n": 23, "q": "A simple blood test can __________ the amount of antibodies present after vaccination.", "opts": ["mimic", "propose", "measure", "ban"], "a": 2}, {"n": 24, "q": "The __________ of the bridge's construction for safety checks caused major traffic delays.", "opts": ["suspension", "pattern", "vaccine", "obstacle"], "a": 0}, {"n": 25, "q": "The new flu __________ was developed to protect against the most recent strains of the virus.", "opts": ["stripe", "cholesterol", "canal", "vaccine"], "a": 3}]}, {"day": 9, "questions": [{"n": 1, "q": "The towering __________ on the building site lifted the heavy steel beams into place.", "opts": ["construction", "aqueduct", "crane", "skeleton"], "a": 2}, {"n": 2, "q": "The ancient Roman __________, an impressive feat of engineering, carried water over long distances.", "opts": ["autobiography", "aqueduct", "astronaut", "texture"], "a": 1}, {"n": 3, "q": "The __________ of the new museum, with its sweeping curves and glass walls, has been widely praised.", "opts": ["architecture", "durability", "steel", "vision"], "a": 0}, {"n": 4, "q": "The bridge’s framework is made of a special alloy, a very strong type of __________.", "opts": ["metal", "craft", "novel", "gravitation"], "a": 0}, {"n": 5, "q": "Her __________, written by a famous historian, revealed many previously unknown details about her early life.", "opts": ["biography", "dyeing", "category", "disobedience"], "a": 0}, {"n": 6, "q": "The field of __________ studies nature’s designs to inspire solutions for human engineering challenges.", "opts": ["biomimicry", "astronaut", "font", "shipwreck"], "a": 0}, {"n": 7, "q": "The new policy was highly __________ and sparked intense debate across the country.", "opts": ["controversial", "virtual", "sleek", "life-size"], "a": 0}, {"n": 8, "q": "As a child, her __________ was to one day travel to space and explore other planets.", "opts": ["skeleton", "gravitation", "vision", "texture"], "a": 2}, {"n": 9, "q": "The engineers had to __________ numerous technical challenges to complete the project on time.", "opts": ["transmit", "obey", "overcome", "visualize"], "a": 2}, {"n": 10, "q": "The scientist tried to __________ the complex molecular structure in her mind before drawing it.", "opts": ["punch through", "break down", "visualize", "modify"], "a": 2}, {"n": 11, "q": "The __________ of the dinosaur in the museum hall was both awe-inspiring and scientifically accurate.", "opts": ["life-size", "advanced", "neat", "virtual"], "a": 0}, {"n": 12, "q": "The car’s __________ and aerodynamic design not only looked good but also improved fuel efficiency.", "opts": ["controversial", "durable", "sleek", "genetic"], "a": 2}, {"n": 13, "q": "The discovery of penicillin __________ the treatment of bacterial infections.", "opts": ["degenerated", "revolutionized", "disobeyed", "transmitted"], "a": 1}, {"n": 14, "q": "The ability of a root to __________ solid rock is a powerful example of nature’s persistence.", "opts": ["obey", "punch through", "implant", "dye"], "a": 1}, {"n": 15, "q": "Researchers often __________ existing software to better suit the needs of a specific experiment.", "opts": ["transmit", "disobey", "modify", "embroider"], "a": 2}, {"n": 16, "q": "__________ involves altering the DNA of an organism, a practice surrounded by both hope and ethical concerns.", "opts": ["Genetic modification", "Biography", "Construction", "Embroidery"], "a": 0}, {"n": 17, "q": "The surgeon will __________ a tiny electronic device to help regulate the patient’s heartbeat.", "opts": ["implant", "transmit", "degenerate", "visualize"], "a": 0}, {"n": 18, "q": "Without proper care, the old film reels began to __________ and became unplayable.", "opts": ["revolutionize", "degenerate", "overcome", "obey"], "a": 1}, {"n": 19, "q": "All citizens are expected to __________ the laws of the land.", "opts": ["disobey", "visualize", "transmit", "obey"], "a": 3}, {"n": 20, "q": "To __________ a signal wirelessly, you need both a transmitter and a receiver.", "opts": ["modify", "transmit", "implant", "break down"], "a": 1}, {"n": 21, "q": "She kept her notes incredibly __________, with every idea sorted into clear folders.", "opts": ["virtual", "neat", "advanced", "durable"], "a": 1}, {"n": 22, "q": "The graphic designer spent hours choosing the perfect __________ for the book’s title.", "opts": ["font", "craft", "stem", "category"], "a": 0}, {"n": 23, "q": "Which __________ does this article belong to? Is it science, or is it opinion?", "opts": ["astronaut", "biography", "category", "skeleton"], "a": 2}, {"n": 24, "q": "The traditional __________ of pottery has been passed down through generations in this village.", "opts": ["craft", "texture", "breakthrough", "disobedience"], "a": 0}, {"n": 25, "q": "The __________ of this fabric is very smooth, almost like silk.", "opts": ["durability", "texture", "biomimicry", "autobiography"], "a": 1}]}, {"day": 10, "questions": [{"n": 1, "q": "Her unique style and fearless choices have made her a real __________ in the fashion industry.", "opts": ["boutique", "vogue", "tailor", "trendsetter"], "a": 3}, {"n": 2, "q": "She bought a beautiful dress from a small __________ on a quiet side street.", "opts": ["grocery", "fabric", "boutique", "monopoly"], "a": 2}, {"n": 3, "q": "The company offers __________ shopping experiences, where products are made to fit the customer's exact preferences.", "opts": ["offshore", "personalized", "prominent", "multinational"], "a": 1}, {"n": 4, "q": "These shoes were __________ for my feet, so they fit me perfectly.", "opts": ["shortened", "customized", "justified", "qualified"], "a": 1}, {"n": 5, "q": "The company transitioned from a small workshop to __________ manufacturing within a decade.", "opts": ["just", "large-scale", "start-up", "prominent"], "a": 1}, {"n": 6, "q": "My grandmother taught me how to __________ a hole in a sock rather than throw it away.", "opts": ["mend", "withdraw", "share", "take over"], "a": 0}, {"n": 7, "q": "He is a __________ figure in the field of architecture, known for his revolutionary designs.", "opts": ["just", "offshore", "multinational", "prominent"], "a": 3}, {"n": 8, "q": "He began his career as an __________ to a master carpenter, learning the trade from the ground up.", "opts": ["enterprise", "apprentice", "retailer", "exchange"], "a": 1}, {"n": 9, "q": "Her actions were always guided by strong moral __________, such as honesty and compassion.", "opts": ["values", "times", "tariffs", "textiles"], "a": 0}, {"n": 10, "q": "The rapid development of technology has changed the way we live in modern __________.", "opts": ["contributions", "dialogues", "principles", "times"], "a": 3}, {"n": 11, "q": "You need a special license to __________ as a professional engineer in this country.", "opts": ["qualify", "withdraw", "convince", "outsource"], "a": 0}, {"n": 12, "q": "Only a __________ electrician should attempt to repair the main circuit panel.", "opts": ["personalized", "shortened", "justified", "qualified"], "a": 3}, {"n": 13, "q": "The soft __________ of the sofa was a blend of cotton and linen.", "opts": ["wool", "fabric", "monopoly", "dialogue"], "a": 1}, {"n": 14, "q": "After the CEO resigned, the board appointed a new director to __________ his responsibilities.", "opts": ["take over", "shorten", "justify", "withdraw"], "a": 0}, {"n": 15, "q": "The online __________ struggled to compete with the lower prices offered by the large multinational chain.", "opts": ["start-up", "retailer", "contribution", "apprentice"], "a": 1}, {"n": 16, "q": "I need to __________ the sleeves of this jacket; they are too long for me.", "opts": ["convince", "justify", "shorten", "mend"], "a": 2}, {"n": 17, "q": "The company decided to __________ its investment from the failing overseas project.", "opts": ["withdraw", "qualify", "exchange", "take over"], "a": 0}, {"n": 18, "q": "The __________ corporation has offices and factories in over thirty countries.", "opts": ["prominent", "offshore", "multinational", "large-scale"], "a": 2}, {"n": 19, "q": "To reduce costs, many companies __________ their customer service operations to other countries.", "opts": ["outsource", "share", "customize", "qualify"], "a": 0}, {"n": 20, "q": "The __________ industry is a major employer and exporter in several developing nations.", "opts": ["textile", "grocery", "justice", "enterprise"], "a": 0}, {"n": 21, "q": "This scarf is made from 100% merino __________, so it's very warm and soft.", "opts": ["fabric", "tariff", "wool", "principle"], "a": 2}, {"n": 22, "q": "We need to __________ the team that this new strategy is the best way forward.", "opts": ["justify", "withdraw", "qualify", "convince"], "a": 3}, {"n": 23, "q": "The judge is known for being fair and __________ in all her rulings.", "opts": ["just", "prominent", "offshore", "personalized"], "a": 0}, {"n": 24, "q": "Her lifelong __________ to medical research has saved countless lives.", "opts": ["dialogue", "monopoly", "contribution", "value"], "a": 2}, {"n": 25, "q": "The company's founder decided to __________ 10% of his personal stock with the employees.", "opts": ["share", "justify", "shorten", "withdraw"], "a": 0}]}, {"day": 11, "questions": [{"n": 1, "q": "The government issued a new 10-year __________ to raise money for infrastructure projects.", "opts": ["revenue", "loan", "subsidy", "bond"], "a": 3}, {"n": 2, "q": "She took out a __________ from the bank to help start her small business.", "opts": ["bond", "estate", "loan", "asset"], "a": 2}, {"n": 3, "q": "The central bank raised the __________ to try to control rising prices.", "opts": ["interest rate", "stock crash", "real estate", "taxation"], "a": 0}, {"n": 4, "q": "__________ is necessary for funding public services like education and healthcare, but it can be unpopular.", "opts": ["Subsidy", "Inflation", "Taxation", "Shortage"], "a": 2}, {"n": 5, "q": "The company’s main __________ comes from online sales and software subscriptions.", "opts": ["asset", "utility", "revenue", "prospect"], "a": 2}, {"n": 6, "q": "Farmers receive a government __________ to help them compete with imported goods.", "opts": ["subsidy", "necessity", "replica", "forecast"], "a": 0}, {"n": 7, "q": "High __________ erodes the purchasing power of money, making everyday goods more expensive.", "opts": ["deflation", "recession", "inflation", "depression"], "a": 2}, {"n": 8, "q": "The opposite of inflation is __________, a general decrease in prices which can also harm the economy.", "opts": ["collapse", "deflation", "shortage", "miracle"], "a": 1}, {"n": 9, "q": "The 1929 __________ marked the beginning of the Great Depression.", "opts": ["stock crash", "real estate", "interest rate", "utility"], "a": 0}, {"n": 10, "q": "The sudden __________ of the negotiation talks left everyone in confusion.", "opts": ["forecast", "collapse", "replicate", "fluctuate"], "a": 1}, {"n": 11, "q": "The period of economic hardship and high unemployment in the 1930s is known as the Great __________.", "opts": ["Recession", "Depression", "Shortage", "Prospect"], "a": 1}, {"n": 12, "q": "Scientists were able to __________ the experiment's results in three different labs.", "opts": ["forecast", "replicate", "fluctuate", "collapse"], "a": 1}, {"n": 13, "q": "The museum displayed a perfect __________ of the famous crown jewels.", "opts": ["antique", "replica", "asset", "property"], "a": 1}, {"n": 14, "q": "A mild economic __________ is often defined as two consecutive quarters of declining GDP.", "opts": ["depression", "recession", "inflation", "collapse"], "a": 1}, {"n": 15, "q": "After his passing, his entire __________, including his house and investments, was divided among his children.", "opts": ["utility", "asset", "estate", "necessity"], "a": 2}, {"n": 16, "q": "Investing in __________ can be profitable, but it carries risks if the housing market slows down.", "opts": ["real estate", "stock crash", "subsidy", "prescription"], "a": 0}, {"n": 17, "q": "His most valuable __________ was not his car, but his ownership stake in the successful company.", "opts": ["property", "bond", "asset", "loan"], "a": 2}, {"n": 18, "q": "This vase isn't just old; it's a genuine __________ from the Ming Dynasty.", "opts": ["necessity", "antique", "revenue", "forecast"], "a": 1}, {"n": 19, "q": "Stock prices constantly __________ based on news, company performance, and investor sentiment.", "opts": ["collapse", "replicate", "fluctuate", "forecaster"], "a": 2}, {"n": 20, "q": "The chief economist acted as the company's __________, predicting market trends for the next year.", "opts": ["forecaster", "prospect", "utility", "shortage"], "a": 0}, {"n": 21, "q": "The weather __________ for tomorrow predicts heavy rain, so take an umbrella.", "opts": ["forecast", "miracle", "taxation", "property"], "a": 0}, {"n": 22, "q": "The __________ for the new product line looks very promising, with strong pre-order sales.", "opts": ["prospect", "replica", "utility", "necessity"], "a": 0}, {"n": 23, "q": "Clean water is a basic human __________, not just a luxury.", "opts": ["utility", "necessity", "subsidy", "prescription"], "a": 1}, {"n": 24, "q": "A severe drought led to a water __________ in the city, forcing restrictions on usage.", "opts": ["miracle", "shortage", "revenue", "collapse"], "a": 1}, {"n": 25, "q": "__________ the bad weather, the outdoor concert proceeded as planned.", "opts": ["In spite of", "Distant", "Forecast", "Replicate"], "a": 0}]}, {"day": 12, "questions": [{"n": 1, "q": "The rapid increase in personal __________ has led to greater investment in luxury goods in the region.", "opts": ["demand", "consumption", "wealth", "revenue"], "a": 2}, {"n": 2, "q": "The __________ businessman donated a large portion of his fortune to build a new hospital.", "opts": ["ambitious", "domestic", "wealthy", "brand-new"], "a": 2}, {"n": 3, "q": "Reducing energy __________ is a key goal for both environmental and economic reasons.", "opts": ["debts", "demand", "consumption", "repayment"], "a": 2}, {"n": 4, "q": "There is a high __________ for reliable childcare services in this fast-growing neighborhood.", "opts": ["demand", "wealth", "revenue", "infrastructure"], "a": 0}, {"n": 5, "q": "The company's annual __________ exceeded expectations, thanks to strong online sales.", "opts": ["charge", "revenue", "deposit", "overdraw"], "a": 1}, {"n": 6, "q": "The two departments will __________ into one to improve efficiency and reduce costs.", "opts": ["consolidate", "intend", "overdraw", "trek"], "a": 0}, {"n": 7, "q": "After years of struggle, he finally managed to pay off all his __________.", "opts": ["deposits", "repayments", "mortgages", "debts"], "a": 3}, {"n": 8, "q": "Most people need a __________ to afford a house, which they then pay back over many years.", "opts": ["deposit", "repayment", "mortgage", "charge"], "a": 2}, {"n": 9, "q": "To secure the apartment rental, she had to pay a one-month __________ and the first month's rent.", "opts": ["mortgage", "deposit", "overdraw", "inheritance"], "a": 1}, {"n": 10, "q": "His monthly student loan __________ takes up a significant part of his salary.", "opts": ["repayment", "charge", "overdraw", "consolidation"], "a": 0}, {"n": 11, "q": "If you __________ your account, the bank will impose a fee and you must cover the negative balance quickly.", "opts": ["intend", "overdraw", "deposit", "consolidate"], "a": 1}, {"n": 12, "q": "The hotel will __________ an extra fee for late check-out after 12 p.m.", "opts": ["intend", "charge", "repay", "overdraw"], "a": 1}, {"n": 13, "q": "She received a sizable __________ from her grandfather, which allowed her to start her own business.", "opts": ["inheritance", "corporation", "ambition", "infrastructure"], "a": 0}, {"n": 14, "q": "A large multinational __________ often has more economic power than some small countries.", "opts": ["think tank", "merchant", "corporation", "logistics hub"], "a": 2}, {"n": 15, "q": "The festival promotes __________ by showcasing food, music, and traditions from various communities living in the city.", "opts": ["brain drain", "cultural erosion", "exploitation", "cultural integration"], "a": 3}, {"n": 16, "q": "Some fear that global media is leading to __________ , as local traditions are lost.", "opts": ["cultural integration", "cultural erosion", "brain drain", "infrastructure"], "a": 1}, {"n": 17, "q": "The country is suffering from a __________ as many of its best scientists are moving abroad for better opportunities.", "opts": ["heyday", "brain drain", "exploitation", "free trade zone"], "a": 1}, {"n": 18, "q": "The report condemned the __________ of natural resources without regard for environmental sustainability.", "opts": ["frontier", "heyday", "exploitation", "consolidation"], "a": 2}, {"n": 19, "q": "This delicate __________ vase from the Qing Dynasty is the museum's most prized possession.", "opts": ["lumber", "porcelain", "cargo", "domestic"], "a": 1}, {"n": 20, "q": "The __________ palace was the center of political power and lavish ceremonies for centuries.", "opts": ["imperial", "remote", "brand-new", "ambitious"], "a": 0}, {"n": 21, "q": "Singapore's success as a major __________ is due to its strategic location and excellent port facilities.", "opts": ["think tank", "logistics hub", "free trade zone", "frontier"], "a": 1}, {"n": 22, "q": "Reliable __________ like roads, bridges, and internet is essential for economic development.", "opts": ["infrastructure", "ambition", "cargo", "heyday"], "a": 0}, {"n": 23, "q": "The policy research institute acts as a __________ for the government, providing analysis on complex issues.", "opts": ["think tank", "merchant", "corporation", "logistics hub"], "a": 0}, {"n": 24, "q": "The company focuses primarily on the __________ market, but plans to expand internationally next year.", "opts": ["brand-new", "domestic", "imperial", "remote"], "a": 1}, {"n": 25, "q": "__________ areas often face challenges such as limited access to healthcare and education.", "opts": ["Ambitious", "Frontier", "Remote", "Wealthy"], "a": 2}]}, {"day": 13, "questions": [{"n": 1, "q": "Our main __________ this quarter is to increase our market share by 5%.", "opts": ["primarily", "initiative", "objective", "reputation"], "a": 2}, {"n": 2, "q": "The company's income comes __________ from software subscriptions.", "opts": ["thoroughly", "relatively", "explicitly", "primarily"], "a": 3}, {"n": 3, "q": "The decision was influenced by complex __________ factors, not just economic ones.", "opts": ["household", "geo-political", "dominant", "executive"], "a": 1}, {"n": 4, "q": "She launched a new __________ to promote recycling within the community.", "opts": ["exposure", "initiative", "enterprise", "consumption"], "a": 1}, {"n": 5, "q": "The problem was on such a large __________ that it required international cooperation to solve.", "opts": ["reputation", "scale", "spring", "dedication"], "a": 1}, {"n": 6, "q": "English is the __________ language of international business and academia.", "opts": ["appropriate", "dominant", "explicit", "ready-made"], "a": 1}, {"n": 7, "q": "One company came to __________ the entire industry, controlling over 70% of the market.", "opts": ["investigate", "dedicate", "dominate", "recover"], "a": 2}, {"n": 8, "q": "Rising __________ is making it harder for families to afford basic necessities.", "opts": ["inflation", "possession", "exposure", "specialty"], "a": 0}, {"n": 9, "q": "Before buying the house, they gave it a __________ inspection to check for any structural issues.", "opts": ["dominant", "explicit", "thorough", "appropriate"], "a": 2}, {"n": 10, "q": "The restaurant has built a __________ for using the freshest local ingredients.", "opts": ["laboratory", "reputation", "initiative", "consumption"], "a": 1}, {"n": 11, "q": "It is not __________ to wear casual clothes to a formal business meeting.", "opts": ["thorough", "appropriate", "dominant", "explicit"], "a": 1}, {"n": 12, "q": "The average __________ in this city spends more on transportation than on groceries.", "opts": ["appliance", "enterprise", "household", "entrepreneur"], "a": 2}, {"n": 13, "q": "Modern __________ like washing machines and refrigerators have greatly reduced domestic labor.", "opts": ["households", "initiatives", "representatives", "appliances"], "a": 3}, {"n": 14, "q": "Despite the bad weather, we __________ arrive at the summit before sunset.", "opts": ["managed to", "tended to", "used to", "were used to"], "a": 0}, {"n": 15, "q": "Her unique artistic style helped her __________ in a crowded field of talented painters.", "opts": ["stand out", "make most of", "spring out", "expose out"], "a": 0}, {"n": 16, "q": "The project's success was due to the team's hard work and __________.", "opts": ["investigation", "dedication", "possession", "exposure"], "a": 1}, {"n": 17, "q": "She decided to __________ all her energy to the cause of environmental protection.", "opts": ["conduct", "dedicate", "diminish", "expose"], "a": 1}, {"n": 18, "q": "The chief __________ officer (CEO) is responsible for the company's overall strategy and performance.", "opts": ["representative", "executive", "entrepreneur", "Swedish"], "a": 1}, {"n": 19, "q": "The university will __________ a survey to understand student satisfaction with campus facilities.", "opts": ["consume", "recover", "conduct", "request"], "a": 2}, {"n": 20, "q": "We need to __________ our time and resources efficiently to finish this project.", "opts": ["stand out", "meet needs", "make most of", "spring from"], "a": 2}, {"n": 21, "q": "He was chosen as the student __________ to voice their concerns to the school administration.", "opts": ["appliance", "enterprise", "representative", "initiative"], "a": 2}, {"n": 22, "q": "The artist created a beautiful sculpture __________ recycled metal and plastic.", "opts": ["out of", "no longer", "used to", "tend to"], "a": 0}, {"n": 23, "q": "His latest business __________ is a social media platform for travelers.", "opts": ["desire", "exposure", "enterprise", "laboratory"], "a": 2}, {"n": 24, "q": "A successful __________ must be innovative, resilient, and willing to take calculated risks.", "opts": ["executive", "entrepreneur", "representative", "household"], "a": 1}, {"n": 25, "q": "She has a strong __________ to travel the world and experience different cultures.", "opts": ["possession", "investigation", "desire", "specialty"], "a": 2}]}, {"day": 14, "questions": [{"n": 1, "q": "Experts were called in to __________ the unexploded bomb found at the construction site.", "opts": ["erupt", "infect", "defuse", "starve"], "a": 2}, {"n": 2, "q": "A minor border __________ was resolved through diplomatic talks before it escalated.", "opts": ["incident", "symptom", "casualty", "eruption"], "a": 0}, {"n": 3, "q": "The soldier's bullet __________ became infected, requiring strong antibiotics.", "opts": ["fear", "crack", "wound", "deficiency"], "a": 2}, {"n": 4, "q": "A medical __________ arrived to evacuate the critically injured climbers from the mountain.", "opts": ["cholera", "syndrome", "rabies", "helicopter"], "a": 3}, {"n": 5, "q": "The sudden __________ of violence in the city took the residents by complete surprise.", "opts": ["proficiency", "outbreak", "injection", "aftershock"], "a": 1}, {"n": 6, "q": "The valley was __________ by a massive landslide that blocked the only road.", "opts": ["contaminated", "infected", "swept", "defused"], "a": 3}, {"n": 7, "q": "The doctor listed the typical __________ of the flu: fever, cough, and body aches.", "opts": ["symptoms", "refugees", "cracks", "epidemics"], "a": 0}, {"n": 8, "q": "The bomb disposal team worked tirelessly to __________ the complex device.", "opts": ["acquire", "erupt", "contaminate", "defuse"], "a": 3}, {"n": 9, "q": "A diet lacking essential nutrients can lead to a vitamin __________.", "opts": ["terrorist", "proficiency", "deficiency", "casualty"], "a": 2}, {"n": 10, "q": "The long-running __________ has displaced millions of people and destroyed the economy.", "opts": ["civil war", "malaria", "aftershock", "rabies"], "a": 0}, {"n": 11, "q": "The mechanic discovered a dangerous __________ in the aircraft's fuselage.", "opts": ["injury", "fear", "crack", "refugee"], "a": 2}, {"n": 12, "q": "The nurse will __________ the antibiotic directly into the vein for immediate effect.", "opts": ["infect", "erupt", "defuse", "inject"], "a": 0}, {"n": 13, "q": "An alarming __________ of food poisoning was traced back to a contaminated water supply.", "opts": ["epidemic", "incident", "proficiency", "helicopter"], "a": 2}, {"n": 14, "q": "__________ is a severe diarrheal disease caused by contaminated water or food.", "opts": ["AIDS", "Rabies", "Malaria", "Cholera"], "a": 3}, {"n": 15, "q": "Without aid, many in the besieged city began to __________.", "opts": ["contaminate", "starve", "sweep", "tremble"], "a": 1}, {"n": 16, "q": "Several strong __________ shook the city in the days following the major quake.", "opts": ["symptoms", "cracks", "aftershocks", "fears"], "a": 3}, {"n": 17, "q": "The river was found to be __________ with heavy metals from the factory.", "opts": ["proficient", "contaminated", "violent", "deficient"], "a": 0}, {"n": 18, "q": "The special forces unit was trained to __________ hostage situations involving armed __________.", "opts": ["defuse ... epidemics", "erupt ... symptoms", "infect ... deficiencies", "sweep ... casualties"], "a": 3}, {"n": 19, "q": "His technical __________ made him the top choice for the engineering project.", "opts": ["deficiency", "syndrome", "proficiency", "injury"], "a": 2}, {"n": 20, "q": "The peacekeeping forces aimed to prevent the conflict from reigniting into full-scale __________.", "opts": ["war", "cholera", "eruption", "crack"], "a": 0}, {"n": 21, "q": "The virus can __________ the respiratory system, causing severe pneumonia.", "opts": ["starve", "contaminate", "infect", "acquire"], "a": 2}, {"n": 22, "q": "The primary __________ of an allergic reaction may include swelling and difficulty breathing.", "opts": ["casualties", "symptoms", "incidents", "terrorists"], "a": 0}, {"n": 23, "q": "A skilled negotiator was brought in to __________ the tense standoff.", "opts": ["crack", "erupt", "defuse", "inject"], "a": 2}, {"n": 24, "q": "The earthquake's force was so great it caused a deep __________ in the earth's surface.", "opts": ["wound", "fear", "deficiency", "crack"], "a": 3}, {"n": 25, "q": "Thousands became __________ overnight, fleeing across the border with only what they could carry.", "opts": ["helicopters", "refugees", "aftershocks", "syndromes"], "a": 1}]}, {"day": 15, "questions": [{"n": 1, "q": "The new software is designed __________ that makes it easy for beginners to use.", "opts": ["in a way", "rather than", "appealing", "reliable"], "a": 0}, {"n": 2, "q": "There has been a __________ increase in the number of students applying for the scholarship this year.", "opts": ["reliable", "significant", "attractive", "implied"], "a": 1}, {"n": 3, "q": "As the sole provider in the region, the company had a complete __________ on the internet service market.", "opts": ["dialogue", "monopoly", "monoculture", "tragedy"], "a": 2}, {"n": 4, "q": "We must not __________ others based on their background or beliefs; inclusion is key to a strong team.", "opts": ["exclude", "exhaust", "migrate", "tremble"], "a": 3}, {"n": 5, "q": "A lack of affordable childcare can be a major __________ for parents wishing to re-enter the workforce.", "opts": ["qualification", "barrier", "implication", "intention"], "a": 0}, {"n": 6, "q": "Many birds __________ to warmer climates during the winter months to find food.", "opts": ["imply", "migrate", "exhaust", "refuse"], "a": 1}, {"n": 7, "q": "The __________ of relying on a single crop is that a disease could wipe out the entire year's income for farmers.", "opts": ["implication", "qualification", "tragedy", "pandemic"], "a": 2}, {"n": 8, "q": "He __________ her offer to help, preferring to finish the project by himself.", "opts": ["looked into", "exhausted", "refused", "trembled"], "a": 3}, {"n": 9, "q": "The authorities promised to __________ the cause of the factory fire immediately.", "opts": ["look into", "rely on", "imply", "migrate"], "a": 1}, {"n": 10, "q": "The long working hours began to __________ him, leaving him with no energy for his personal life.", "opts": ["appeal", "exhaust", "tremble", "exclude"], "a": 2}, {"n": 11, "q": "She chose to pursue her passion for art __________ follow a more conventional career path.", "opts": ["rather than", "in a way", "implying", "excluding"], "a": 0}, {"n": 12, "q": "The news of the sudden __________ was a national tragedy, leaving the whole country in mourning.", "opts": ["landslide", "plane crash", "pandemic", "monoculture"], "a": 3}, {"n": 13, "q": "During the powerful earthquake, we could feel the ground __________ beneath our feet.", "opts": ["appealing", "migrating", "trembling", "exhausting"], "a": 2}, {"n": 14, "q": "A __________ occurs when a large mass of soil and rock slides down a slope, often after heavy rains.", "opts": ["pandemic", "landslide", "monopoly", "barrier"], "a": 1}, {"n": 15, "q": "The rapid spread of the virus led the World Health Organization to declare a global __________.", "opts": ["tragedy", "pandemic", "implication", "monoculture"], "a": 1}, {"n": 16, "q": "His tone __________ that he was not entirely happy with the agreement, even though he didn't say it directly.", "opts": ["refused", "implied", "relied on", "looked into"], "a": 1}, {"n": 17, "q": "She obtained the necessary __________ to work as a certified engineer.", "opts": ["barrier", "intention", "qualification", "request"], "a": 3}, {"n": 18, "q": "The company sent a formal __________ for a detailed proposal from several advertising agencies.", "opts": ["implication", "request", "tragedy", "dialogue"], "a": 1}, {"n": 19, "q": "Relying solely on one crop creates a __________, making the local economy very vulnerable.", "opts": ["dialogue", "monoculture", "monopoly", "qualification"], "a": 2}, {"n": 20, "q": "A good conversation requires a two-way __________, not just one person talking.", "opts": ["monologue", "dialogue", "implication", "barrier"], "a": 0}, {"n": 21, "q": "The job advertisement listed several required skills and __________ for the position.", "opts": ["requests", "qualifications", "implications", "intentions"], "a": 1}, {"n": 22, "q": "He accepted the job offer with the __________ of gaining international experience.", "opts": ["qualification", "intention", "tragedy", "barrier"], "a": 2}, {"n": 23, "q": "The resort's most __________ feature is its private beach with crystal-clear water.", "opts": ["reliable", "trembling", "appealing", "implied"], "a": 0}, {"n": 24, "q": "A __________ news source provides accurate and unbiased information.", "opts": ["reliable", "significant", "attractive", "exhausted"], "a": 0}, {"n": 25, "q": "It is dangerous to __________ a single, untested technology to solve such a critical problem.", "opts": ["rely on", "look into", "exclude", "migrate"], "a": 3}]}, {"day": 16, "questions": [{"n": 1, "q": "The floodwaters finally began to __________ after days of heavy rain.", "opts": ["recede", "heed", "flee", "disgrace"], "a": 0}, {"n": 2, "q": "The government failed to __________ the warnings about the economic crisis.", "opts": ["shipwreck", "disparity", "heed", "allocate"], "a": 2}, {"n": 3, "q": "As the fire spread, residents had to __________ their homes.", "opts": ["comprehensive", "vocation", "vacation", "flee"], "a": 3}, {"n": 4, "q": "The old __________ was discovered at the bottom of the ocean, full of treasure.", "opts": ["tuition", "shipwreck", "pilot", "roll out"], "a": 1}, {"n": 5, "q": "The corruption scandal brought __________ to the entire department.", "opts": ["disgrace", "circumvent", "concrete", "discipline"], "a": 0}, {"n": 6, "q": "There is a significant __________ in income between the rich and the poor.", "opts": ["pursue", "oriented", "gender", "disparity"], "a": 3}, {"n": 7, "q": "The committee will __________ funds to the most promising research projects.", "opts": ["under-represented", "evolve", "allocate", "evolution"], "a": 2}, {"n": 8, "q": "The report provides a __________ analysis of the current market trends.", "opts": ["degree", "comprehensive", "perceive", "recede"], "a": 1}, {"n": 9, "q": "The fabric had a __________ of stripes and floral designs.", "opts": ["hybrid pattern", "heed", "flee", "disgrace"], "a": 0}, {"n": 10, "q": "Teaching is more than just a job; it's a __________ for many educators.", "opts": ["disparity", "allocate", "vocation", "comprehensive"], "a": 2}, {"n": 11, "q": "We're planning a family __________ to the beach next month.", "opts": ["tuition", "vacation", "pilot", "roll out"], "a": 1}, {"n": 12, "q": "The __________ for international students is much higher than for local students.", "opts": ["circumvent", "concrete", "discipline", "tuition"], "a": 3}, {"n": 13, "q": "The __________ program will test the new software in a small group before a full launch.", "opts": ["pilot", "pursue", "oriented", "gender"], "a": 0}, {"n": 14, "q": "The company plans to __________ the new product nationwide next spring.", "opts": ["under-represented", "roll out", "evolve", "evolution"], "a": 1}, {"n": 15, "q": "Some companies try to __________ environmental regulations by moving operations overseas.", "opts": ["degree", "presence", "circumvent", "absent"], "a": 2}, {"n": 16, "q": "We need __________ evidence to support this hypothesis, not just theoretical ideas.", "opts": ["ratio", "abstract", "in terms of", "concrete"], "a": 3}, {"n": 17, "q": "Maintaining strict __________ is essential for success in military training.", "opts": ["discipline", "component", "make up", "acronym"], "a": 0}, {"n": 18, "q": "She decided to __________ a career in medicine after volunteering at a hospital.", "opts": ["perceive", "pursue", "recede", "heed"], "a": 1}, {"n": 19, "q": "This language course is conversation-__________, focusing on speaking and listening.", "opts": ["shipwreck", "disparity", "oriented", "allocate"], "a": 2}, {"n": 20, "q": "The study found no significant difference in performance based on __________.", "opts": ["comprehensive", "vocation", "vacation", "gender"], "a": 3}, {"n": 21, "q": "Women are still __________ in many senior leadership positions.", "opts": ["under-represented", "tuition", "pilot", "roll out"], "a": 0}, {"n": 22, "q": "Languages constantly __________ and change over time.", "opts": ["circumvent", "concrete", "evolve", "discipline"], "a": 2}, {"n": 23, "q": "The theory of __________ explains how species adapt to their environment.", "opts": ["pursue", "evolution", "oriented", "gender"], "a": 1}, {"n": 24, "q": "She holds a master's __________ in engineering from a prestigious university.", "opts": ["under-represented", "evolve", "evolution", "degree"], "a": 3}, {"n": 25, "q": "How customers __________ the quality of our service is crucial to our reputation.", "opts": ["perceive", "allocate", "comprehensive", "hybrid pattern"], "a": 0}]}, {"day": 17, "questions": [{"n": 1, "q": "Public __________ of the government's performance has improved significantly this quarter.", "opts": ["obstacle", "perception", "inference", "stereotype"], "a": 1}, {"n": 2, "q": "From her surprised expression, I __________ that she hadn't been informed of the news.", "opts": ["revealed", "inferred", "restricted", "obtained"], "a": 1}, {"n": 3, "q": "That's just a logical __________; we don't have the data to prove it yet.", "opts": ["inference", "principle", "setback", "aspect"], "a": 0}, {"n": 4, "q": "He meant it in a __________ sense, not as a metaphor.", "opts": ["credible", "distinct", "literal", "advanced"], "a": 2}, {"n": 5, "q": "The loss of our key sponsor was a serious __________ to the project's timeline.", "opts": ["seminar", "plagiarism", "setback", "module"], "a": 2}, {"n": 6, "q": "The biggest __________ we face is a lack of public awareness.", "opts": ["obstacle", "journal", "gear", "credit"], "a": 0}, {"n": 7, "q": "We must avoid the __________ that older employees are resistant to new technology.", "opts": ["sequence", "stereotype", "quarterly", "dissertation"], "a": 1}, {"n": 8, "q": "Manual data entry is a necessary but __________ task.", "opts": ["remote", "self-disciplined", "time-consuming", "principal"], "a": 2}, {"n": 9, "q": "She refused to compromise her artistic __________ for commercial success.", "opts": ["principles", "credits", "aspects", "electives"], "a": 0}, {"n": 10, "q": "For a theory to be accepted, it must come from a __________ source.", "opts": ["distinct", "credible", "restricted", "literal"], "a": 1}, {"n": 11, "q": "There's a __________ difference between understanding a concept and being able to apply it.", "opts": ["distinct", "self-disciplined", "quarterly", "remote"], "a": 0}, {"n": 12, "q": "The course covers __________ topics in artificial intelligence.", "opts": ["principal", "advanced", "elective", "literal"], "a": 1}, {"n": 13, "q": "The audit failed to __________ any evidence of financial misconduct.", "opts": ["assume", "gear", "reveal", "acknowledge"], "a": 2}, {"n": 14, "q": "The beauty of the plan __________ its simplicity.", "opts": ["restricts", "lies in", "sets back", "infers"], "a": 1}, {"n": 15, "q": "The use of these chemicals is __________ by environmental regulations.", "opts": ["distinct", "remote", "restricted", "literal"], "a": 2}, {"n": 16, "q": "The __________ reason for the change was to improve safety.", "opts": ["quarterly", "time-consuming", "credible", "principal"], "a": 3}, {"n": 17, "q": "You need to be __________ to stick with a daily writing schedule.", "opts": ["self-disciplined", "advanced", "stereotyped", "inferred"], "a": 0}, {"n": 18, "q": "The instructions must be followed in a specific __________.", "opts": ["seminar", "aspect", "sequence", "journal"], "a": 2}, {"n": 19, "q": "The workshop is __________ towards complete beginners.", "opts": ["obtained", "geared", "plagiarized", "revealed"], "a": 1}, {"n": 20, "q": "He spent his final year working on his __________ about medieval trade routes.", "opts": ["semester", "module", "dissertation", "credit"], "a": 2}, {"n": 21, "q": "Submitting an essay you bought online is a clear act of __________.", "opts": ["perception", "obstacle", "plagiarism", "inference"], "a": 2}, {"n": 22, "q": "Each Friday, we have a __________ where students present their research.", "opts": ["gear", "seminar", "setback", "principle"], "a": 1}, {"n": 23, "q": "She published her groundbreaking paper in a prestigious scientific __________.", "opts": ["journal", "aspect", "elective", "credit"], "a": 0}, {"n": 24, "q": "I must __________ the invaluable help I received from my supervisor.", "opts": ["restrict", "infer", "gear", "acknowledge"], "a": 3}, {"n": 25, "q": "The committee meets __________ to review progress.", "opts": ["literally", "quarterly", "remotely", "principally"], "a": 1}]}, {"day": 18, "questions": [{"n": 1, "q": "Before making a decision, she __________ researched all the available options.", "opts": ["thoroughly", "conventionally", "increasingly", "dexterously"], "a": 0}, {"n": 2, "q": "He underwent knee __________ to repair a torn ligament.", "opts": ["meditation", "surgery", "decay", "infection"], "a": 1}, {"n": 3, "q": "The __________ in her ankle was causing significant pain and swelling.", "opts": ["anatomy", "cyber", "inflammation", "controversy"], "a": 2}, {"n": 4, "q": "The university helps international students find suitable __________.", "opts": ["infection", "inflammation", "resin", "accommodation"], "a": 3}, {"n": 5, "q": "He decided to __________ marine biology because of his fascination with ocean life.", "opts": ["specialise in", "shrink", "replicate", "boost"], "a": 0}, {"n": 6, "q": "The __________ diagrams in the textbook clearly showed the structure of the heart.", "opts": ["conventional", "microscopic", "anatomical", "controversial"], "a": 2}, {"n": 7, "q": "The intense pressure caused the pipeline to __________.", "opts": ["shrink", "flick up", "boost", "rupture"], "a": 3}, {"n": 8, "q": "She is __________ in several programming languages.", "opts": ["aware", "tense", "curved", "proficient"], "a": 1}, {"n": 9, "q": "__________ to the university is highly competitive.", "opts": ["Admission", "Surgery", "Meditation", "Anatomy"], "a": 0}, {"n": 10, "q": "The surgeon carefully avoided damaging the surrounding __________.", "opts": ["opponents", "proponents", "bionic digits", "delicate tissue"], "a": 3}, {"n": 11, "q": "Daily __________ helps him manage stress and improve his focus.", "opts": ["placebo effect", "meditation", "incision", "bionic digits"], "a": 1}, {"n": 12, "q": "Their approaches to solving the problem were __________, leading to constant debate.", "opts": ["tense up", "worlds apart", "flicked up", "aware of"], "a": 0}, {"n": 13, "q": "The new advertising campaign is designed to __________ sales during the holiday season.", "opts": ["reveal", "rupture", "tense", "boost"], "a": 3}, {"n": 14, "q": "She spent three years researching and writing her doctoral __________.", "opts": ["accommodation", "substance", "incision", "thesis"], "a": 3}, {"n": 15, "q": "A surgeon must have __________ hands to perform complex procedures.", "opts": ["sophisticated", "dexterous", "controversial", "curved"], "a": 1}, {"n": 16, "q": "Sugar is a major cause of tooth __________.", "opts": ["surgery", "grip", "opponent", "decay"], "a": 3}, {"n": 17, "q": "Most first-year students live in a __________ on campus.", "opts": ["placebo effect", "delicate tissue", "microscopic", "hall of residence"], "a": 2}, {"n": 18, "q": "The wound was kept clean to prevent __________.", "opts": ["meditation", "proponent", "infection", "decay"], "a": 3}, {"n": 19, "q": "__________ farming methods rely heavily on chemical fertilizers and pesticides.", "opts": ["Sophisticated", "Proficient", "Curved", "Conventional"], "a": 2}, {"n": 20, "q": "A deep understanding of human __________ is essential for medical professionals.", "opts": ["meditation", "placebo", "substance", "anatomy"], "a": 3}, {"n": 21, "q": "The artist used a clear __________ to preserve the fragile insect specimen.", "opts": ["thesis", "accommodation", "admission", "resin"], "a": 3}, {"n": 22, "q": "The surgeon made a small, precise __________ to access the affected area.", "opts": ["thesis", "incision", "opponent", "proponent"], "a": 1}, {"n": 23, "q": "__________ examination revealed details invisible to the naked eye.", "opts": ["Sophisticated", "Delicate", "Microscopic", "Curved"], "a": 2}, {"n": 24, "q": "In the drug trial, some patients improved due to the __________.", "opts": ["resin", "anatomical", "substance", "placebo effect"], "a": 3}, {"n": 25, "q": "__________ allow amputees to regain remarkable levels of fine motor control.", "opts": ["Microscopic tools", "Delicate tissues", "Cyber systems", "Bionic digits"], "a": 3}]}, {"day": 19, "questions": [{"n": 1, "q": "The economic benefit of the project was __________; it barely covered the costs.", "opts": ["diluted", "marginal", "proper", "sedentary"], "a": 1}, {"n": 2, "q": "You need to __________ the concentrated juice with water before drinking it.", "opts": ["bear", "consult", "dilute", "enroll"], "a": 2}, {"n": 3, "q": "As a medical __________, she sees dozens of patients every week.", "opts": ["practitioner", "consultant", "burden", "tissue"], "a": 0}, {"n": 4, "q": "The scientist __________ a groundbreaking new theory at the conference.", "opts": ["put forward", "varied from", "referred to", "deprived of"], "a": 3}, {"n": 5, "q": "Physical __________ is often recommended for recovery after a sports injury.", "opts": ["trial", "therapy", "coverage", "pharmacy"], "a": 1}, {"n": 6, "q": "The new drug must pass rigorous __________ before it can be sold to the public.", "opts": ["clinical trials", "safety nets", "prescriptions", "expirations"], "a": 0}, {"n": 7, "q": "Please ensure you use the __________ tools for this delicate task.", "opts": ["preventative", "sophisticated", "precise", "proper"], "a": 3}, {"n": 8, "q": "He could no longer __________ the side effects of the medication and stopped taking it.", "opts": ["diagnose", "obtain", "tolerate", "enroll"], "a": 2}, {"n": 9, "q": "After the initial check-up, the doctor scheduled a follow-up __________.", "opts": ["insurance", "consultation", "pandemic", "thermometer"], "a": 1}, {"n": 10, "q": "The management __________ hired an external __________ to review their business strategy.", "opts": ["crucially ... practitioner", "regardless ... colleague", "despite ... burden", "ideally ... consultant"], "a": 3}, {"n": 11, "q": "__________ the heavy rain, the outdoor event proceeded as planned.", "opts": ["Despite", "Regardless", "Varying from", "Regarding"], "a": 0}, {"n": 12, "q": "A good social welfare system acts as a __________ for the most vulnerable citizens.", "opts": ["burden", "coverage", "safety net", "prescription"], "a": 2}, {"n": 13, "q": "The financial __________ of caring for an elderly relative can be significant.", "opts": ["colleague", "insurance", "patent", "burden"], "a": 3}, {"n": 14, "q": "He gets along very well with his __________ at the office.", "opts": ["practitioners", "colleagues", "consultants", "tissues"], "a": 1}, {"n": 15, "q": "Having health __________ gives you peace of mind in case of serious illness.", "opts": ["insurance", "coverage", "therapy", "pharmacy"], "a": 0}, {"n": 16, "q": "Symptoms can __________ person to person, even with the same disease.", "opts": ["be deprived of", "put forward", "vary from", "refer to as"], "a": 2}, {"n": 17, "q": "The __________ solution would be to address the root cause, not just the symptoms.", "opts": ["marginal", "ideal", "infectious", "precise"], "a": 1}, {"n": 18, "q": "Children in the war-torn region __________ adequate food and education.", "opts": ["are deprived of", "put forward", "enrolled in", "referred to as"], "a": 0}, {"n": 19, "q": "Vaccination is a key __________ measure against many diseases.", "opts": ["preventative", "sedentary", "sufficient", "joint"], "a": 0}, {"n": 20, "q": "Diseases like influenza are highly __________.", "opts": ["insufficient", "sophisticated", "infectious", "familiar"], "a": 2}, {"n": 21, "q": "The amount you pay is __________ from your insurance payout.", "opts": ["diluted", "obtained", "diagnosed", "deducted"], "a": 3}, {"n": 22, "q": "You cannot get this medicine without a doctor’s __________.", "opts": ["prescription", "expiration", "pandemic", "patent"], "a": 0}, {"n": 23, "q": "The available data was __________ to draw a firm conclusion.", "opts": ["insufficient", "sufficient", "precise", "crucial"], "a": 0}, {"n": 24, "q": "The insurance plan offers extensive __________ for hospital stays.", "opts": ["therapy", "consultation", "coverage", "thermometer"], "a": 2}, {"n": 25, "q": "You must __________ in the program before the end of the month to participate.", "opts": ["expire", "orient", "diagnose", "enroll"], "a": 3}]}, {"day": 20, "questions": [{"n": 1, "q": "The company is undergoing a major __________, shifting its focus from products to services.", "opts": ["reorientation", "curriculum", "profile", "mobility"], "a": 0}, {"n": 2, "q": "The new __________ includes more courses on digital literacy and ethics.", "opts": ["notion", "circumstances", "curriculum", "status"], "a": 2}, {"n": 3, "q": "We must make our decision based on the current __________, not on how we wish things were.", "opts": ["feedback", "circumstances", "clues", "particles"], "a": 1}, {"n": 4, "q": "In many cultures, one's professional __________ is closely tied to social standing.", "opts": ["illustrate", "observe", "offend", "status"], "a": 3}, {"n": 5, "q": "The teacher used a simple chart to __________ the complex economic cycle.", "opts": ["illustrate", "interpret", "overlook", "defend"], "a": 0}, {"n": 6, "q": "He held the outdated __________ that success required a university degree.", "opts": ["capacity", "irritation", "notion", "ethnicity"], "a": 2}, {"n": 7, "q": "Whether we proceed is __________ you; you're the team leader.", "opts": ["up to", "intrigued by", "accustomed to", "shared with"], "a": 0}, {"n": 8, "q": "I was __________ by the mystery novel's clever plot and couldn't put it down.", "opts": ["observed", "intrigued", "offended", "overlooked"], "a": 1}, {"n": 9, "q": "From the hilltop, we could __________ the entire valley below.", "opts": ["observe", "interpret", "form", "keep track of"], "a": 3}, {"n": 10, "q": "Her __________ of the data led to a completely different conclusion than mine.", "opts": ["observation", "frustration", "ability", "interpretation"], "a": 2}, {"n": 11, "q": "The detective searched the room for any __________ that might solve the case.", "opts": ["clue", "profile", "feedback", "campaign"], "a": 0}, {"n": 12, "q": "A plan began to __________ in her mind as she listened to the briefing.", "opts": ["offend", "defend", "form", "overlook"], "a": 2}, {"n": 13, "q": "His careless comment managed to __________ almost everyone in the room.", "opts": ["be accustomed to", "keep track of", "overlook", "offend"], "a": 3}, {"n": 14, "q": "The lawyer was ready to __________ her client against all accusations.", "opts": ["illustrate", "interpret", "defend", "observe"], "a": 2}, {"n": 15, "q": "After years in the north, she __________ the cold weather.", "opts": ["was accustomed to", "was up to", "kept track of", "was intrigued by"], "a": 0}, {"n": 16, "q": "The constant noise was a source of great __________.", "opts": ["racial", "irritation", "capability", "amateur"], "a": 1}, {"n": 17, "q": "The project delays caused immense __________ among the team members.", "opts": ["minorities", "ethnicity", "frustration", "blandness"], "a": 2}, {"n": 18, "q": "The seminar addressed issues of __________ equality in the workplace.", "opts": ["racial", "communal", "corporate", "shared"], "a": 0}, {"n": 19, "q": "We must not __________ the contributions of our support staff.", "opts": ["overlook", "intend", "accompany", "illustrate"], "a": 0}, {"n": 20, "q": "The stadium has a __________ of 80,000 spectators.", "opts": ["capability", "capacity", "profile", "origin"], "a": 1}, {"n": 21, "q": "The new software exceeds the __________ of our old system in every way.", "opts": ["minorities", "politics", "capability", "feedback"], "a": 2}, {"n": 22, "q": "The company is trying to raise its public __________ through charity work.", "opts": ["status", "profile", "mobility", "particle"], "a": 1}, {"n": 23, "q": "Policies should be designed to protect the rights of __________.", "opts": ["abilities", "campaigns", "minorities", "clues"], "a": 2}, {"n": 24, "q": "His musical talent was __________ by a natural sense of rhythm.", "opts": ["formed", "overlooked", "intended", "accompanied"], "a": 3}, {"n": 25, "q": "Social __________ refers to the movement of people within a society's hierarchy.", "opts": ["ethnicity", "feedback", "politics", "mobility"], "a": 3}]}, {"day": 21, "questions": [{"n": 1, "q": "The company plans to __________ more engineers to work on the new project.", "opts": ["refine", "recruit", "supervise", "expose"], "a": 1}, {"n": 2, "q": "The CEO is training her potential __________ to take over the role in the future.", "opts": ["distribution", "incentive", "instinct", "successor"], "a": 3}, {"n": 3, "q": "The charity focuses on the fair __________ of food and medicine in disaster areas.", "opts": ["distribution", "inspection", "quantum", "intellect"], "a": 0}, {"n": 4, "q": "Scientists will closely __________ the effects of the drug during the trial.", "opts": ["whereby", "alter", "observe", "suspect"], "a": 2}, {"n": 5, "q": "The car failed its annual safety __________ due to faulty brakes.", "opts": ["quote", "inspection", "span", "dent"], "a": 1}, {"n": 6, "q": "They set up a system __________ all expenses are approved online.", "opts": ["whereby", "anonymous", "demanding", "fidgety"], "a": 0}, {"n": 7, "q": "The chef continues to __________ her recipes to achieve the perfect flavor.", "opts": ["employ", "distract", "refine", "indicate"], "a": 2}, {"n": 8, "q": "After years in the city, I __________ the constant noise of traffic.", "opts": ["am used to", "turn out to be", "am tempted to", "suspect to"], "a": 1}, {"n": 9, "q": "The survey allowed for __________ responses to encourage honesty.", "opts": ["immutable", "anonymous", "cursory", "compound"], "a": 3}, {"n": 10, "q": "__________ computing represents a revolutionary leap in processing power.", "opts": ["Incentive", "Instinct", "Shallow", "Quantum"], "a": 0}, {"n": 11, "q": "The bonus served as a strong __________ for the sales team to exceed their targets.", "opts": ["incentive", "drift", "suspect", "quote"], "a": 0}, {"n": 12, "q": "His first __________ was to run, but he stood his ground and faced the problem.", "opts": ["intellect", "inspection", "instinct", "successor"], "a": 2}, {"n": 13, "q": "The job __________ much more challenging than the advertisement suggested.", "opts": ["was used to being", "was refined to be", "turned out to be", "was recruited to be"], "a": 3}, {"n": 14, "q": "The factory will __________ over 500 people when it opens next year.", "opts": ["cite", "employ", "alter", "supervise"], "a": 1}, {"n": 15, "q": "Try not to let social media __________ you from your studies.", "opts": ["distract", "indicate", "expose", "rewire"], "a": 0}, {"n": 16, "q": "The debate was a clash of emotion versus cold __________.", "opts": ["intellect", "instinct", "successor", "incentive"], "a": 0}, {"n": 17, "q": "The laws of physics are often considered __________ in their basic form.", "opts": ["demanding", "immutable", "fidgety", "superficial"], "a": 1}, {"n": 18, "q": "Without a clear goal, the project began to __________ and lose direction.", "opts": ["alter", "dent", "drift", "tempt"], "a": 2}, {"n": 19, "q": "Being a surgeon is an extremely __________ profession.", "opts": ["demanding", "anonymous", "cursory", "compound"], "a": 0}, {"n": 20, "q": "The __________ child couldn't sit still during the long lecture.", "opts": ["immutable", "quantum", "fidgety", "shallow"], "a": 2}, {"n": 21, "q": "We had to __________ our travel plans due to the sudden storm.", "opts": ["suspect", "dent", "alter", "cite"], "a": 2}, {"n": 22, "q": "I __________ that he isn't telling us the whole truth about the incident.", "opts": ["observe", "suspect", "expose", "supervise"], "a": 1}, {"n": 23, "q": "The hailstorm put a large __________ in the roof of my car.", "opts": ["drift", "dent", "span", "quote"], "a": 1}, {"n": 24, "q": "He only gave the report a __________ glance before signing it.", "opts": ["demanding", "fidgety", "cursory", "compound"], "a": 2}, {"n": 25, "q": "Her knowledge of the subject is quite __________; she lacks deep understanding.", "opts": ["immutable", "anonymous", "supervised", "superficial"], "a": 3}]}, {"day": 22, "questions": [{"n": 1, "q": "The dessert menu was a constant __________ for those trying to lose weight.", "opts": ["temptation", "controversy", "myth", "prerequisite"], "a": 0}, {"n": 2, "q": "The decision to build the factory sparked considerable public __________.", "opts": ["simultaneously", "isolation", "controversy", "narrative"], "a": 2}, {"n": 3, "q": "He can __________ listen to music and read a book, which amazes me.", "opts": ["inherently", "simultaneously", "reliably", "excessively"], "a": 1}, {"n": 4, "q": "The idea that we only use 10% of our brains is a common __________.", "opts": ["overcome", "rail against", "disperse", "myth"], "a": 3}, {"n": 5, "q": "The risk of failure is __________ in any new business venture.", "opts": ["inherent", "isolated", "dormant", "oral"], "a": 0}, {"n": 6, "q": "She managed to __________ her shyness and deliver a powerful speech.", "opts": ["overcome", "immerse", "lament", "vary"], "a": 2}, {"n": 7, "q": "The activist used the speech to __________ social injustice.", "opts": ["draw attention", "digest", "rail against", "be keen to"], "a": 3}, {"n": 8, "q": "Police moved in to __________ the crowd that had gathered.", "opts": ["subject", "disperse", "isolate", "stimulate"], "a": 1}, {"n": 9, "q": "Long periods of social __________ can affect mental health.", "opts": ["temptation", "controversy", "isolation", "consumption"], "a": 0}, {"n": 10, "q": "The weather forecast is not always __________, especially for mountain regions.", "opts": ["reliable", "primitive", "fragrant", "invariably"], "a": 3}, {"n": 11, "q": "__________, the “lost” manuscript had been in the library archives all along.", "opts": ["It turns out that", "Subject to", "Draw a conclusion", "Be keen to"], "a": 2}, {"n": 12, "q": "All prices are __________ change without notice.", "opts": ["turning out to be", "drawn from", "keen to", "subject to"], "a": 1}, {"n": 13, "q": "The volcano had been __________ for centuries before its sudden eruption.", "opts": ["inherent", "isolated", "dormant", "oral"], "a": 3}, {"n": 14, "q": "To learn a language well, you should __________ yourself in its culture.", "opts": ["overcome", "lament", "immerse", "digest"], "a": 2}, {"n": 15, "q": "The film presents a compelling __________ from the perspective of a soldier.", "opts": ["prerequisite", "lament", "narrative", "aisle"], "a": 1}, {"n": 16, "q": "The shocking statistics __________ to the severity of the problem.", "opts": ["draw attention", "draw a conclusion", "are keen to", "vary from"], "a": 0}, {"n": 17, "q": "From the evidence, we can __________ that he was not present at the scene.", "opts": ["digest", "lament", "draw a conclusion", "stimulate"], "a": 2}, {"n": 18, "q": "Some people find it hard to __________ rich or spicy food.", "opts": ["immerse", "lament", "digest", "bargain"], "a": 2}, {"n": 19, "q": "He suffered from __________ after eating too much at the feast.", "opts": ["indigestion", "appetite", "layout", "aroma"], "a": 0}, {"n": 20, "q": "__________ tools made from stone have been found at the archaeological site.", "opts": ["Cognitive", "Primitive", "Excessive", "Fragrant"], "a": 1}, {"n": 21, "q": "A high school diploma is a __________ for most university programs.", "opts": ["boutique", "pharmacy", "consumption", "prerequisite"], "a": 3}, {"n": 22, "q": "The poet wrote a __________ for the lost traditions of his homeland.", "opts": ["layout", "lament", "bargain", "aisle"], "a": 1}, {"n": 23, "q": "In some cultures, history was passed down through __________ tradition.", "opts": ["primitive", "cognitive", "oral", "excessive"], "a": 2}, {"n": 24, "q": "__________ sugar __________ can lead to health problems like diabetes.", "opts": ["Reliable ... consumption", "Isolated ... stimulation", "Excessive ... consumption", "Fragrant ... appetite"], "a": 2}, {"n": 25, "q": "She prefers shopping at a small __________ rather than a large department store.", "opts": ["pharmacy", "aisle", "bargain", "boutique"], "a": 3}]}, {"day": 23, "questions": [{"n": 1, "q": "The study measured the average customer __________ in the store before making a purchase.", "opts": ["infrastructure", "dwell time", "excess", "expedition"], "a": 1}, {"n": 2, "q": "The strict penalties are intended to __________ potential offenders.", "opts": ["amend", "avail", "generate", "deter"], "a": 3}, {"n": 3, "q": "The two rival companies are __________ competing for market share.", "opts": ["fiercely", "desperately", "delicately", "redundantly"], "a": 0}, {"n": 4, "q": "He was accused of using his influence to __________ the outcome of the bidding process.", "opts": ["reckon", "screen out", "manipulate", "eschew"], "a": 2}, {"n": 5, "q": "I __________ it will take about three hours to drive there in this traffic.", "opts": ["aspire", "reckon", "expire", "seek"], "a": 1}, {"n": 6, "q": "The enemy used a __________ vehicle to draw fire away from their main force.", "opts": ["decoy", "mover and shaker", "lip service", "deal"], "a": 0}, {"n": 7, "q": "In the world of finance, he is widely regarded as a __________.", "opts": ["dwell time", "butcher", "excess", "mover and shaker"], "a": 3}, {"n": 8, "q": "Some leaders only __________ to the principles of transparency without implementing them.", "opts": ["pay lip service", "cloud out", "rule out", "screen off"], "a": 2}, {"n": 9, "q": "The committee voted to __________ the proposal by adding several new clauses.", "opts": ["amend", "avail", "bombard", "emerge"], "a": 0}, {"n": 10, "q": "The smoke from the factory began to __________ the nearby residential area.", "opts": ["rule out", "screen off", "cloud out", "eschew"], "a": 2}, {"n": 11, "q": "We cannot __________ the possibility that the experiment was contaminated.", "opts": ["generate", "aspire", "rule out", "recall"], "a": 2}, {"n": 12, "q": "The initial interview helps to __________ candidates who lack basic qualifications.", "opts": ["screen out", "screen off", "be delicate to", "come across"], "a": 0}, {"n": 13, "q": "Please use the partition to __________ the office area from the warehouse.", "opts": ["pay lip service to", "cloud out", "rule out", "screen off"], "a": 3}, {"n": 14, "q": "As a minimalist, he __________ all forms of unnecessary luxury.", "opts": ["aspires", "eschews", "seeks", "deters"], "a": 1}, {"n": 15, "q": "Many young scientists __________ to make a Nobel Prize-winning discovery.", "opts": ["expire", "seek", "aspire", "bombard"], "a": 2}, {"n": 16, "q": "The software license will __________ at the end of this month.", "opts": ["butcher", "deter", "expire", "generate"], "a": 2}, {"n": 17, "q": "The team continues to __________ innovative solutions to reduce plastic waste.", "opts": ["reckon", "avail", "seek", "emerge"], "a": 2}, {"n": 18, "q": "The local __________ is known for the quality of his sausages and cuts of meat.", "opts": ["decoy", "butcher", "mover", "shaker"], "a": 1}, {"n": 19, "q": "Complex legal procedures can __________ ordinary people from seeking justice.", "opts": ["aspire", "expire", "deter", "generate"], "a": 2}, {"n": 20, "q": "The __________ adventurer embarked on a solo journey across the desert.", "opts": ["intrepid", "former", "latter", "desperate"], "a": 0}, {"n": 21, "q": "They are funding a scientific __________ to study glacier melting in the Alps.", "opts": ["excess", "expedition", "deal", "lumber"], "a": 1}, {"n": 22, "q": "The budget has been cut, so there is no room for __________ spending.", "opts": ["former", "excess", "latter", "desperate"], "a": 1}, {"n": 23, "q": "The new dam is expected to __________ enough power for half a million homes.", "opts": ["avail", "generate", "bombard", "deal"], "a": 1}, {"n": 24, "q": "John and Mary applied; the __________ was accepted, but the __________ was not.", "opts": ["former ... latter", "latter ... former", "desperate ... redundant", "redundant ... desperate"], "a": 0}, {"n": 25, "q": "Customer service was __________ with calls during the product recall.", "opts": ["availed", "bombarded", "dealt", "intrigued"], "a": 1}]}, {"day": 24, "questions": [{"n": 1, "q": "The __________ desert receives less than 10 centimeters of rain per year.", "opts": ["arid", "gigantic", "fertile", "synthetic"], "a": 0}, {"n": 2, "q": "The witness gave a detailed __________ of the suspect to the police.", "opts": ["yield", "exit", "description", "drawback"], "a": 2}, {"n": 3, "q": "They were __________ by the sudden and complete silence in the normally noisy forest.", "opts": ["sceptical", "astonished", "vulnerable", "run-down"], "a": 1}, {"n": 4, "q": "The new farming methods have significantly increased the crop __________ per acre.", "opts": ["comprise", "propose", "lay", "yield"], "a": 3}, {"n": 5, "q": "Many experts remain __________ about the claimed benefits of the new diet trend.", "opts": ["sceptical", "tidal", "underlying", "overlying"], "a": 0}, {"n": 6, "q": "The committee __________ ten members from various departments.", "opts": ["disturbs", "establishes", "comprises", "modifies"], "a": 2}, {"n": 7, "q": "The main __________ of the plan is its extremely high cost.", "opts": ["subsidy", "perception", "drawback", "grain"], "a": 3}, {"n": 8, "q": "The hen will __________ an egg almost every day.", "opts": ["thaw", "accumulate", "lay", "rotate"], "a": 1}, {"n": 9, "q": "__________ energy is harnessed from the movement of the ocean's tides.", "opts": ["Tidal", "Genetic", "Run-down", "Solid"], "a": 0}, {"n": 10, "q": "Please use the emergency __________ in case of a fire.", "opts": ["infrastructure", "subsidy", "exit", "fertilizer"], "a": 3}, {"n": 11, "q": "Investment in public __________, like roads and bridges, boosts economic growth.", "opts": ["exit", "grain", "infrastructure", "backdrop"], "a": 2}, {"n": 12, "q": "The government provides a __________ to farmers to help them compete with imported goods.", "opts": ["perception", "subsidy", "thaw", "favour"], "a": 1}, {"n": 13, "q": "Coastal cities are __________ to the effects of rising sea levels.", "opts": ["gigantic", "fertile", "late", "vulnerable"], "a": 3}, {"n": 14, "q": "The report tried to identify the __________ causes of the social unrest.", "opts": ["overlying", "synthetic", "underlying", "run-down"], "a": 0}, {"n": 15, "q": "The ice on the lake begins to __________ every spring.", "opts": ["account for", "establish", "disturb", "thaw"], "a": 2}, {"n": 16, "q": "How do you __________ the discrepancy between these two sets of data?", "opts": ["perceive", "account for", "derive from", "stumble upon"], "a": 1}, {"n": 17, "q": "Dust tends to __________ on surfaces if you don't clean regularly.", "opts": ["accumulate", "refer to", "solidify", "modify"], "a": 3}, {"n": 18, "q": "The university was __________ more than two centuries ago.", "opts": ["disturbed", "established", "perceived", "favoured"], "a": 0}, {"n": 19, "q": "Loud noises can __________ the wildlife in this protected area.", "opts": ["account for", "disturb", "extract", "rotate"], "a": 2}, {"n": 20, "q": "People from different cultures may __________ the same event in very different ways.", "opts": ["accumulate", "perceive", "derive from", "refer to"], "a": 1}, {"n": 21, "q": "The word “biology” __________ Greek words meaning “life” and “study.”", "opts": ["favours", "extracts", "refers to", "derives from"], "a": 3}, {"n": 22, "q": "The judge’s ruling seemed to __________ the defendant.", "opts": ["favour", "extract", "stumble upon", "solidify"], "a": 0}, {"n": 23, "q": "It is possible to __________ DNA from a single hair follicle.", "opts": ["modify", "extract", "rotate", "establish"], "a": 2}, {"n": 24, "q": "__________, the company’s decision to expand seemed particularly risky.", "opts": ["Against this backdrop", "In this perception", "With this drawback", "From this exit"], "a": 1}, {"n": 25, "q": "The term “AI” is commonly used to __________ artificial intelligence.", "opts": ["stumble upon", "run down", "refer to", "account for"], "a": 3}]}, {"day": 25, "questions": [{"n": 1, "q": "The decline in soil __________ is a major concern for the future of agriculture.", "opts": ["absence", "manner", "fertility", "saliva"], "a": 2}, {"n": 2, "q": "Please do not __________ the speaker with questions until the end of the presentation.", "opts": ["interrupt", "compensate", "mislead", "contaminate"], "a": 0}, {"n": 3, "q": "The policy was designed to appeal to __________, not just the elite.", "opts": ["the masses", "ethics", "symptoms", "determination"], "a": 3}, {"n": 4, "q": "The company will __________ customers for any losses caused by the delayed shipment.", "opts": ["indicate", "compensate", "assume", "decide"], "a": 1}, {"n": 5, "q": "Her constant __________ from meetings is starting to affect team morale.", "opts": ["presence", "contrast", "absence", "decision"], "a": 2}, {"n": 6, "q": "The data strongly __________ that our initial hypothesis was correct.", "opts": ["mislead", "indicate", "contradict", "determine"], "a": 1}, {"n": 7, "q": "Statistics can sometimes __________ if they are not presented with proper context.", "opts": ["mislead", "compensate", "interrupt", "contaminate"], "a": 0}, {"n": 8, "q": "You need to finish the report by Friday. __________, you should start gathering the data today.", "opts": ["Ultimately", "Likewise", "Occasionally", "Abstrusely"], "a": 3}, {"n": 9, "q": "His actions directly __________ his earlier promises.", "opts": ["yielded", "assumed", "contradicted", "determined"], "a": 2}, {"n": 10, "q": "When it comes to studying, it's not __________.", "opts": ["the more... the better", "the masses", "abstruse theories", "conflicting results"], "a": 0}, {"n": 11, "q": "Medical __________ require doctors to put the patient's well-being first.", "opts": ["symptoms", "decisions", "ethics", "contrasts"], "a": 3}, {"n": 12, "q": "A persistent cough can be a __________ of a serious respiratory condition.", "opts": ["determination", "symptom", "manner", "yield"], "a": 1}, {"n": 13, "q": "We cannot __________ that everyone has access to the internet for this survey.", "opts": ["indicate", "contaminate", "assume", "decide"], "a": 2}, {"n": 14, "q": "The test requires a sample of your __________ for DNA analysis.", "opts": ["fertility", "saliva", "absence", "contrast"], "a": 0}, {"n": 15, "q": "__________, the success of the project depends on securing enough funding.", "opts": ["Ultimately", "Likewise", "Occasionally", "Abstrusely"], "a": 3}, {"n": 16, "q": "The experiment finally began to __________ useful results after many failures.", "opts": ["mislead", "yield", "compensate", "interrupt"], "a": 1}, {"n": 17, "q": "He only visits his hometown on an __________ basis now.", "opts": ["occasional", "ethical", "abstruse", "conflicting"], "a": 2}, {"n": 18, "q": "In sharp __________ to his brother, he is very outgoing and talkative.", "opts": ["determination", "manner", "contrast", "presence"], "a": 0}, {"n": 19, "q": "The two studies came to __________ conclusions about the drug's effectiveness.", "opts": ["conflicting", "occasional", "abstruse", "ethical"], "a": 3}, {"n": 20, "q": "Many students find philosophy texts to be quite __________.", "opts": ["determined", "abstruse", "conflicting", "contaminated"], "a": 1}, {"n": 21, "q": "The polite __________ in which he handled the complaint impressed everyone.", "opts": ["absence", "manner", "decision", "symptom"], "a": 2}, {"n": 22, "q": "A single test will __________ whether the material is suitable for our use.", "opts": ["contaminate", "decide", "compensate", "mislead"], "a": 0}, {"n": 23, "q": "The final __________ rests with the board of directors.", "opts": ["yield", "assumption", "decision", "determination"], "a": 3}, {"n": 24, "q": "Her __________ to finish the marathon was clear from the start.", "opts": ["fertility", "absence", "manner", "determination"], "a": 1}, {"n": 25, "q": "A single leak could __________ the entire water supply.", "opts": ["indicate", "contaminate", "contradict", "assume"], "a": 2}]}];
+
+/* ====================== 工具函数 ====================== */
+const LS_PREFIX = "peiyi_vocab_";
+
+function lsGet(key, fallback) {
+  try {
+    const v = localStorage.getItem(LS_PREFIX + key);
+    return v === null ? fallback : JSON.parse(v);
+  } catch (e) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(LS_PREFIX + key, JSON.stringify(val)); } catch (e) {}
+}
+
+function sanitizeKey(name) {
+  return name.trim().replace(/[.#$\[\]\/\s]+/g, "_").slice(0, 40) || "anonymous";
+}
+
+let studentName = lsGet("name", "");
+let selections = lsGet("selections", {});   // { "1": [aIdx,...25], "2": [...] }
+let dayResults  = lsGet("results", {});      // { "1": {correct,total,percent,timestamp} }
+
+function saveSelections(){ lsSet("selections", selections); }
+function saveResults(){ lsSet("results", dayResults); }
+
+/* ====================== 姓名处理 ====================== */
+const nameInput = document.getElementById("nameInput");
+const nameStatus = document.getElementById("nameStatus");
+const nameModalOverlay = document.getElementById("nameModalOverlay");
+const nameModalInput = document.getElementById("nameModalInput");
+const nameModalSave = document.getElementById("nameModalSave");
+
+function refreshNameUI() {
+  nameInput.value = studentName;
+  if (studentName) {
+    nameStatus.textContent = "已保存";
+    nameStatus.className = "status ok";
+  } else {
+    nameStatus.textContent = "未设置";
+    nameStatus.className = "status off";
+  }
+}
+function setName(n) {
+  studentName = n.trim();
+  lsSet("name", studentName);
+  refreshNameUI();
+  if (document.getElementById("checkBtn")) {
+    const dayData = DAYS.find(d => d.day === currentDay);
+    const sel = getDaySelections(currentDay);
+    const result = dayResults[currentDay] || null;
+    updateFooter(dayData, sel, result);
+  }
+}
+nameInput.addEventListener("change", () => setName(nameInput.value));
+nameInput.addEventListener("blur", () => setName(nameInput.value));
+
+if (!studentName) {
+  nameModalOverlay.classList.remove("hidden");
+}
+nameModalSave.addEventListener("click", () => {
+  const v = nameModalInput.value.trim();
+  if (!v) { nameModalInput.focus(); return; }
+  setName(v);
+  nameModalOverlay.classList.add("hidden");
+});
+nameModalInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") nameModalSave.click();
+});
+refreshNameUI();
+
+/* ====================== 导航渲染 ====================== */
+const dayNav = document.getElementById("dayNav");
+const quizArea = document.getElementById("quizArea");
+let currentDay = lsGet("currentDay", 1);
+
+function scoreClass(percent) {
+  if (percent >= 90) return "score-high";
+  if (percent >= 70) return "score-mid";
+  return "score-low";
+}
+
+function renderNav() {
+  dayNav.innerHTML = "";
+  DAYS.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "day-btn";
+    const res = dayResults[d.day];
+    let label = "Day " + d.day;
+    if (res) {
+      btn.classList.add(scoreClass(res.percent));
+      label += `<span class="badge">${res.percent}%</span>`;
+    } else {
+      label += `<span class="badge">&nbsp;</span>`;
+    }
+    if (d.day === currentDay) btn.classList.add("active");
+    btn.innerHTML = label;
+    btn.addEventListener("click", () => { currentDay = d.day; lsSet("currentDay", currentDay); renderAll(); window.scrollTo({top:0, behavior:"smooth"}); });
+    dayNav.appendChild(btn);
+  });
+}
+
+/* ====================== 题目渲染 ====================== */
+function getDaySelections(day) {
+  if (!selections[day]) selections[day] = new Array(25).fill(null);
+  return selections[day];
+}
+
+function renderBlankText(text) {
+  return text.replace(/_{2,}/g, '<span class="blank">__________</span>');
+}
+
+function renderQuiz() {
+  const dayData = DAYS.find(d => d.day === currentDay);
+  if (!dayData) return;
+  const sel = getDaySelections(currentDay);
+  const result = dayResults[currentDay] || null;
+
+  let html = `<div class="day-header">
+      <h2>Day ${dayData.day} · 词汇选择题（共25题）</h2>
+      <div class="progress" id="progressText"></div>
+    </div>`;
+
+  dayData.questions.forEach((q, idx) => {
+    const chosen = sel[idx];
+    const showFeedback = !!result;
+    html += `<div class="q-card" data-idx="${idx}">
+      <div class="q-text"><span class="qn">${q.n}.</span>${renderBlankText(q.q)}</div>
+      <div class="opts">`;
+    q.opts.forEach((opt, oi) => {
+      const letter = "ABCD"[oi];
+      let cls = "opt";
+      if (chosen === oi) cls += " selected";
+      if (showFeedback) {
+        cls += " disabled";
+        if (oi === q.a) cls += " correct";
+        else if (chosen === oi) cls += " wrong";
+      }
+      html += `<div class="${cls}" data-oi="${oi}"><span class="lab">${letter}.</span><span>${opt}</span></div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  html += `<div class="day-footer">
+      <div class="hint" id="footerHint"></div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span class="sync-state" id="syncState"></span>
+        <button class="check-btn" id="checkBtn">检查答案 Check Answers</button>
+      </div>
+    </div>`;
+
+  quizArea.innerHTML = html;
+  bindQuizEvents(dayData, sel, result);
+  updateFooter(dayData, sel, result);
+}
+
+function updateFooter(dayData, sel, result) {
+  const answeredCount = sel.filter(v => v !== null).length;
+  const progressText = document.getElementById("progressText");
+  const footerHint = document.getElementById("footerHint");
+  const checkBtn = document.getElementById("checkBtn");
+  const syncState = document.getElementById("syncState");
+
+  progressText.textContent = `已完成 ${answeredCount} / 25`;
+
+  if (result) {
+    footerHint.textContent = `上次检测：${result.percent}%（${result.correct}/25），完成于 ${new Date(result.timestamp).toLocaleString()}`;
+    checkBtn.textContent = "重新检查 Re-check";
+    checkBtn.disabled = answeredCount < 25;
+  } else if (answeredCount < 25) {
+    footerHint.textContent = `还差 ${25 - answeredCount} 题，完成全部题目后才能检查答案`;
+    checkBtn.disabled = true;
+    checkBtn.textContent = "检查答案 Check Answers";
+  } else {
+    footerHint.textContent = `已完成全部题目，可以检查答案了`;
+    checkBtn.disabled = false;
+    checkBtn.textContent = "检查答案 Check Answers";
+  }
+
+  if (!studentName) {
+    syncState.className = "sync-state local";
+    syncState.textContent = "未设置姓名，仅本地保存";
+  } else if (firebaseReady) {
+    syncState.className = "sync-state ok";
+    syncState.textContent = "已连接云端";
+  } else {
+    syncState.className = "sync-state local";
+    syncState.textContent = "本地保存（云端未配置）";
+  }
+}
+
+function bindQuizEvents(dayData, sel, result) {
+  quizArea.querySelectorAll(".q-card").forEach(card => {
+    const idx = parseInt(card.dataset.idx, 10);
+    card.querySelectorAll(".opt").forEach(optEl => {
+      optEl.addEventListener("click", () => {
+        if (dayResults[currentDay]) {
+          // already checked once; allow redo -> clear this day's result so they can recheck
+          delete dayResults[currentDay];
+          saveResults();
+        }
+        const oi = parseInt(optEl.dataset.oi, 10);
+        sel[idx] = (sel[idx] === oi) ? null : oi; // click again to deselect
+        saveSelections();
+        renderQuiz();
+      });
+    });
+  });
+
+  document.getElementById("checkBtn").addEventListener("click", () => {
+    const answeredCount = sel.filter(v => v !== null).length;
+    if (answeredCount < 25) return;
+    doCheck(dayData, sel);
+  });
+}
+
+/* ====================== 检查 & 弹窗 ====================== */
+const resultModal = document.getElementById("resultModal");
+const modalTitle = document.getElementById("modalTitle");
+const modalPct = document.getElementById("modalPct");
+const modalFrac = document.getElementById("modalFrac");
+const modalMsg = document.getElementById("modalMsg");
+document.getElementById("modalClose").addEventListener("click", () => resultModal.classList.add("hidden"));
+resultModal.addEventListener("click", (e) => { if (e.target === resultModal) resultModal.classList.add("hidden"); });
+
+function doCheck(dayData, sel) {
+  let correct = 0;
+  const wrong = [];
+  dayData.questions.forEach((q, idx) => {
+    if (sel[idx] === q.a) {
+      correct++;
+    } else {
+      wrong.push({
+        n: q.n,
+        question: q.q,
+        chosen: sel[idx] === null ? null : "ABCD"[sel[idx]],
+        chosenText: sel[idx] === null ? "" : q.opts[sel[idx]],
+        correct: "ABCD"[q.a],
+        correctText: q.opts[q.a]
+      });
+    }
+  });
+  const percent = Math.round((correct / 25) * 100);
+  const timestamp = Date.now();
+  const result = { correct, total: 25, percent, timestamp, wrong };
+  dayResults[dayData.day] = result;
+  saveResults();
+
+  renderQuiz();
+  showResultModal(dayData.day, result);
+  syncToFirebase(dayData.day, result);
+}
+
+function showResultModal(day, result) {
+  modalTitle.textContent = `Day ${day} 检测结果`;
+  modalPct.textContent = result.percent + "%";
+  modalPct.className = "pct" + (result.percent >= 90 ? "" : result.percent >= 70 ? " mid" : " low");
+  modalFrac.textContent = `${result.correct} / 25 正确`;
+  modalMsg.textContent = result.wrong.length === 0 ? "全部正确，太棒了！" : `有 ${result.wrong.length} 道错题，已记录方便复盘。`;
+  resultModal.classList.remove("hidden");
+}
+
+function syncToFirebase(day, result) {
+  if (!firebaseReady) { renderNav(); return; }
+  if (!studentName) { renderNav(); return; }
+  const key = sanitizeKey(studentName);
+  const ref = dbRef.ref(`students/${key}/days/day${day}`);
+  ref.set({
+    displayName: studentName,
+    correct: result.correct,
+    total: result.total,
+    percent: result.percent,
+    timestamp: result.timestamp,
+    wrong: result.wrong
+  }).then(() => {
+    renderNav();
+  }).catch((e) => {
+    console.warn("Firebase 写入失败：", e);
+    renderNav();
+  });
+}
+
+/* ====================== 初始化 ====================== */
+function renderAll() {
+  renderNav();
+  renderQuiz();
+}
+renderAll();
+</script>
+</body>
+</html>
